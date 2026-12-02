@@ -1,6 +1,8 @@
 # causisresearch.com
 
-Static site: `index.html` plus `assets/`. No build step, no server.
+Static site in `public/` (index.html + assets), served by Cloudflare Workers static assets via `wrangler.jsonc`. No build step.
+
+Every push to `main` deploys automatically.
 
 ## Put it live (Cloudflare Pages, free)
 1. dash.cloudflare.com → Workers & Pages → Create → Pages → **Upload assets**.
