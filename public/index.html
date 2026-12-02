@@ -43,6 +43,7 @@ a{color:#8a192e}a:hover{color:#8b1a2b}
 @supports (animation-timeline:view()){.rv{animation:rv linear both;animation-timeline:view();animation-range:entry 0% entry 30%}}
 @media (max-width:900px){.cr-flow{flex-direction:column!important;align-items:stretch!important}.cr-arr{flex:none!important;width:1px!important;height:28px!important}.cr-arr::after{right:auto!important;top:auto!important;left:-4px;bottom:0;border-left:4.5px solid transparent!important;border-right:4.5px solid transparent;border-top:7px solid #111214;border-bottom:0!important}.cr-tgrid,.cr-pillars,.cr-faqgrid,.cr-dir{grid-template-columns:1fr!important}.cr-tgrid>*{grid-column:auto!important;grid-row:auto!important}.cr-navlinks{display:none!important}.cr-float{display:none!important}}
 @media (max-width:720px){.cr-anna{padding:36px 20px!important;flex-direction:column;align-items:stretch!important}.cr-anna-row{flex:none!important;flex-direction:column;align-items:flex-start!important;gap:16px!important}.cr-anna-txt{flex:none!important;border-left:0!important;padding-left:0!important;border-top:1px solid #dcd8ce;padding-top:16px;width:100%}.cr-anna-txt p{font-size:18px!important}.cr-anna-cta a{display:block;width:100%;text-align:center;box-sizing:border-box}}
+@media (max-width:1080px){.cr-chead{display:grid!important;grid-template-columns:minmax(0,max-content);justify-content:start!important;align-items:start!important}.cr-chead>p{text-align:left!important;padding:0 28px;margin:0!important;contain:inline-size}}
 @media (max-width:560px){.cr-hide-sm{display:none!important}.cr-2col{grid-template-columns:1fr!important}}
 @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}.rv,.cr-fk,.cr-node{animation:none!important}}
 .cr-modal{position:fixed;inset:0;z-index:100;background:rgba(17,18,20,.72);display:flex;align-items:flex-start;justify-content:center;padding:6vh 16px 24px;overflow-y:auto}.cr-modal[hidden]{display:none}
@@ -177,7 +178,7 @@ body.cr-lock{overflow:hidden}html,body{overflow-x:clip}
 </section>
 
 <section id="check" class="cr-sec" style="background: #111214; color: #f6f4ef; padding: 96px 40px; display: flex; flex-direction: column; gap: 36px; scroll-margin-top: 64px">
-<div class="rv" style="display: flex; flex-wrap: wrap; gap: 24px 48px; justify-content: space-between; align-items: flex-end">
+<div class="rv cr-chead" style="display: flex; flex-wrap: wrap; gap: 24px 48px; justify-content: space-between; align-items: flex-end">
 <div style="flex: 1 1 560px; min-width: 0; display: flex; flex-direction: column; gap: 14px">
 <span style="font-family: 'DM Mono', ui-monospace, monospace; font-size: 11px; letter-spacing: 0.08em; color: #d1384b">CHECK · CR-CAUSAL</span>
 <div style="position: relative; padding: 24px 28px; align-self: flex-start; max-width: 100%; box-sizing: border-box">
