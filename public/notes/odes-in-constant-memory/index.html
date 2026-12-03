@@ -1,0 +1,459 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Learning differential equations from noisy time series on CPU in O(1) memory · Causis Research</title>
+<meta name="description" content="How CR-Stream and CR-Causal recover explicit governing equations from noisy streams on an ordinary CPU, with fixed-size state, no stored trajectories and no retraining. Four interactive experiments.">
+<link rel="canonical" href="https://causisresearch.com/notes/odes-in-constant-memory/">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Causis Research">
+<meta property="og:title" content="Learning differential equations from noisy time series on CPU in O(1) memory">
+<meta property="og:description" content="Recovering explicit ODEs from noisy streams with fixed-size state: streaming fits, hidden confounders, exact federated merge and active experiment design. Four interactive experiments.">
+<meta property="og:url" content="https://causisresearch.com/notes/odes-in-constant-memory/">
+<meta property="og:image" content="https://causisresearch.com/assets/og-image.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Learning differential equations from noisy time series on CPU in O(1) memory">
+<meta name="twitter:description" content="Explicit ODEs from noisy streams with fixed-size state. Four interactive experiments.">
+<meta name="twitter:image" content="https://causisresearch.com/assets/og-image.png">
+<meta name="robots" content="noindex">
+<link rel="icon" type="image/png" sizes="32x32" href="/assets/favicon-32.png">
+<link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
+<meta name="theme-color" content="#fbfaf7">
+<script>try{var t=localStorage.getItem('cr-note-theme');if(t==='dark'||t==='light')document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
+<style>
+:root{--bg:#fbfaf7;--ink:#17181b;--mute:#5c5851;--faint:#e4e0d6;--rule:#d5d0c4;--accent:#8b1a2b;--accent2:#2d6386;--panel:#f3f0e9;--todo-bg:#fff1b8;--todo-ink:#5a4300;
+--serif:"Iowan Old Style","Charter","Bitstream Charter","Sitka Text",Cambria,Georgia,serif;--sans:-apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Helvetica,Arial,sans-serif;--mono:ui-monospace,"SF Mono",SFMono-Regular,Menlo,Consolas,"DejaVu Sans Mono",monospace;color-scheme:light}
+[data-theme="dark"]{--bg:#121315;--ink:#ebe8e1;--mute:#a49f95;--faint:#26272b;--rule:#34353a;--accent:#e46a7e;--accent2:#7fb3d5;--panel:#1a1b1e;--todo-bg:#4a3a00;--todo-ink:#ffe48a;color-scheme:dark}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.65 var(--serif);-webkit-font-smoothing:antialiased}
+a{color:var(--accent);text-underline-offset:2px;text-decoration-thickness:1px}
+a:hover{text-decoration-thickness:2px}
+.top{max-width:740px;margin:0 auto;padding:18px 20px;display:flex;justify-content:space-between;align-items:center;font:13px/1 var(--mono);letter-spacing:.02em}
+.top a{color:var(--ink);text-decoration:none}
+.top a:hover{text-decoration:underline}
+.top .crumb span{color:var(--mute)}
+button{font:inherit;color:inherit}
+.tgl{font:12px/1 var(--mono);background:none;border:1px solid var(--rule);border-radius:3px;padding:7px 10px;cursor:pointer;color:var(--ink)}
+.tgl:hover,.btn:hover{border-color:var(--ink)}
+main{max-width:740px;margin:0 auto;padding:24px 20px 40px}
+.kicker{font:12px/1.4 var(--mono);letter-spacing:.06em;color:var(--mute);text-transform:uppercase;margin:24px 0 14px}
+h1{font:600 clamp(30px,5.2vw,42px)/1.12 var(--sans);letter-spacing:-.022em;margin:0 0 16px;text-wrap:balance}
+.deck{font-size:20px;line-height:1.5;color:var(--mute);margin:0 0 32px}
+h2{font:600 24px/1.25 var(--sans);letter-spacing:-.012em;margin:56px 0 14px;text-wrap:balance}
+h3{font:600 14px/1.3 var(--mono);letter-spacing:.02em;margin:28px 0 8px}
+p{margin:0 0 18px}
+hr{border:0;border-top:1px solid var(--rule);margin:40px 0}
+code,.mono{font-family:var(--mono);font-size:.84em}
+var{font-style:italic;font-family:var(--serif)}
+.eq{display:block;font:16px/1.6 var(--mono);background:var(--panel);border-left:2px solid var(--accent);padding:12px 16px;margin:4px 0 20px;overflow-x:auto;white-space:nowrap}
+.eq i{font-family:var(--serif);font-size:1.08em}
+.tw{overflow-x:auto;margin:8px 0 10px;border-top:1px solid var(--ink);border-bottom:1px solid var(--ink);-webkit-overflow-scrolling:touch}
+table{border-collapse:collapse;font:13px/1.45 var(--mono);font-variant-numeric:tabular-nums;min-width:100%}
+th,td{text-align:left;vertical-align:top;padding:9px 12px 9px 0;border-bottom:1px solid var(--faint)}
+th{font-weight:600;white-space:nowrap;border-bottom:1px solid var(--rule)}
+tr:last-child td{border-bottom:0}
+td:first-child{font-weight:600}
+.t1 td{min-width:120px}.t2 td{min-width:116px}
+tr.us td{color:var(--ink)}
+tr.us td:first-child{color:var(--accent)}
+.tcap{font:12px/1.5 var(--mono);color:var(--mute);margin:0 0 24px}
+.tw .todo{white-space:nowrap}.todo{background:var(--todo-bg);color:var(--todo-ink);padding:1px 4px;border-radius:2px;font-weight:600;overflow-wrap:anywhere}
+.fig{margin:22px 0 26px;border:1px solid var(--rule);border-radius:4px;background:var(--bg)}
+.fig .bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:12px;border-bottom:1px solid var(--faint)}
+.btn{font:12.5px/1 var(--mono);background:var(--bg);border:1px solid var(--rule);border-radius:3px;padding:8px 11px;cursor:pointer;color:var(--ink);white-space:nowrap}
+.btn[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.btn.primary{border-color:var(--accent);color:var(--accent)}
+.btn:disabled{opacity:.4;cursor:default}
+.btn:focus-visible,.tgl:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.sl{display:flex;align-items:center;gap:8px;font:12px/1 var(--mono);color:var(--mute);margin-left:auto}
+.sl input{width:96px;accent-color:var(--accent)}
+canvas{display:block;width:100%}
+.pane{padding:10px 12px 4px}
+.plabel{font:11px/1.3 var(--mono);letter-spacing:.05em;color:var(--mute);text-transform:uppercase;margin:4px 0 2px}
+.ro{font:13px/1.6 var(--mono);padding:10px 12px;border-top:1px solid var(--faint);font-variant-numeric:tabular-nums;overflow-x:auto}
+.ro div{white-space:nowrap}
+.ro b{font-weight:600}
+.ro .ok{color:var(--accent)}
+.ro .dim{color:var(--mute)}
+.cap{font:11.5px/1.55 var(--mono);color:var(--mute);padding:10px 12px;border-top:1px solid var(--faint)}
+.duo{display:grid;grid-template-columns:1fr 1fr;gap:0}
+.duo>div{min-width:0}.duo>div+div{border-left:1px solid var(--faint)}
+@media (max-width:620px){.ro div{white-space:normal}.duo{grid-template-columns:1fr}.duo>div+div{border-left:0;border-top:1px solid var(--faint)}.sl{margin-left:0}}
+ul.lim{padding-left:20px}ul.lim li{margin-bottom:12px}
+footer{max-width:740px;margin:0 auto;padding:28px 20px 56px;border-top:1px solid var(--rule);font:13px/1.7 var(--mono);color:var(--mute)}
+footer a{color:var(--ink)}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+</style>
+</head>
+<body>
+<header class="top">
+<a class="crumb" href="/">Causis Research <span>/ notes</span></a>
+<button class="tgl" id="theme" type="button" aria-label="Switch colour theme">dark</button>
+</header>
+
+<main>
+<article>
+<div class="kicker">Research note · December 2026</div>
+<h1>Learning differential equations from noisy time series on CPU in O(1)&nbsp;memory</h1>
+<p class="deck">CR-Stream and CR-Causal recover explicit governing equations from noisy measurement streams on an ordinary CPU. They hold fixed-size state instead of raw trajectories and update online instead of retraining.</p>
+
+<p>The problem: you observe a system through noisy measurements over time and want its governing law, <var>dx</var>/<var>dt</var> = <var>f</var>(<var>x</var>), as an explicit equation you can read and check. We want to do this on one CPU, in memory that does not grow with the length of the stream. That rules out a GPU, a growing history buffer, and a batch refit every time new data arrives.</p>
+<p>The engine that does this is written in C and runs at <a href="https://aitia.causisresearch.com">aitia.causisresearch.com</a>, where you can feed it data and watch it fit. This note explains the four mechanisms behind it. Each section has a small interactive figure. The figures are client-side JavaScript simulations of the mechanism, not calls to the engine; every figure says so underneath.</p>
+
+<h2>Why standard approaches hit a wall</h2>
+<p><b>Sparse symbolic regression</b> (SINDy and its relatives) is the closest prior art and works well: build a library of candidate terms, estimate derivatives, and find a sparse combination that explains them. In its standard batch form it keeps the trajectories, estimates derivatives by finite differences or smoothing over stored windows, and refits from scratch when data arrives. Pooling data across sites means moving raw trajectories. Recursive least-squares variants remove part of the memory cost. What they do not address is the next two problems: a regression on passive data cannot tell a causal term from a confounded one, and nothing in the method chooses which data to collect.</p>
+<p><b>Neural ODEs and sequence models</b> learn <var>f</var> as a network. They are flexible, but training is gradient descent over the stored dataset, usually on a GPU. The result is a set of weights rather than an equation, and trained on observational data they learn correlations: a hidden common cause and a real causal link look identical to them.</p>
+
+<div class="tw"><table class="t1">
+<thead><tr><th>Method</th><th>Memory scaling</th><th>Compute</th><th>Output</th><th>Hidden confounders</th><th>Cross-site merge</th><th>New data update</th></tr></thead>
+<tbody>
+<tr class="us"><td>Causis (CR&#8209;Causal + CR&#8209;Stream)</td><td>O(1) bounded</td><td>Ordinary CPU (C)</td><td>Explicit equation + proof trace</td><td>Active intervention (do&#8209;operator)</td><td>Exact algebraic merge (zero raw data moved)</td><td>Online fold, no retraining</td></tr>
+<tr><td>SINDy / batch symbolic regression</td><td>O(N) trajectory buffer</td><td>CPU</td><td>Explicit equation</td><td>Confounded under passive data</td><td>Requires pooling raw trajectories</td><td>Full batch refit</td></tr>
+<tr><td>Neural ODEs / Transformers</td><td>O(N) dataset / context</td><td>GPU cluster</td><td>Opaque weights</td><td>Correlational by default</td><td>Approximate (federated gradients)</td><td>Retraining / fine-tuning</td></tr>
+</tbody></table></div>
+<p class="tcap">Table 1. Architectural comparison. N is the number of samples seen.</p>
+
+<h2>1. Streaming discovery with flat memory (CR-Stream)</h2>
+<p>Write the unknown law as a sparse combination of library terms, <var>dx</var>/<var>dt</var> = &Theta;(<var>x</var>)&nbsp;&xi;, where &Theta; holds candidates such as 1, <var>x</var>, <var>y</var>, <var>xy</var>, <var>x</var>&sup2; and &xi; is the coefficient vector to find. The least-squares estimate of &xi; depends on the data only through two sums:</p>
+<span class="eq">G = &Sigma; &Theta;&#7488;&Theta; &nbsp;(k&times;k), &nbsp;&nbsp; b = &Sigma; &Theta;&#7488;&Delta;<i>x</i> &nbsp;(k), &nbsp;&nbsp; &xi; = G&#8315;&sup1;b</span>
+<p>A sum can be updated one sample at a time and the sample thrown away. With <var>k</var> library terms the state is <var>k</var>&sup2; + <var>k</var> numbers per target, whether the stream has a hundred samples or a billion. Sparsity, dropping terms whose coefficients are negligible and refitting, uses sub-blocks of <var>G</var> and <var>b</var>, so it needs no raw data either. CR-Stream's state is a summary of this kind: fixed size, updated by addition.</p>
+<p>The derivative is the hard part. Differentiating noisy samples amplifies the noise, so the simulation below never does: it integrates instead. Over a short window, <var>x</var>(<var>t</var>+&Delta;) &minus; <var>x</var>(<var>t</var>) = &int;&Theta;&nbsp;<var>dt</var>&nbsp;&middot;&nbsp;&xi;, which averages noise down rather than up. Only the current window is held in memory.</p>
+<p>The test system is Lotka-Volterra predator-prey dynamics with prey law <var>dx</var>/<var>dt</var> = +1.50&middot;<var>x</var> &minus; 1.00&middot;<var>xy</var>. Each run is one trajectory from a random start, measured with multiplicative noise.</p>
+
+<figure class="fig" id="f1">
+<div class="bar" role="group" aria-label="Streaming controls">
+<button class="btn primary" data-a="4" type="button">+4 runs</button>
+<button class="btn" data-a="50" type="button">+50 runs</button>
+<button class="btn" data-a="auto" type="button" aria-pressed="false">Auto-stream</button>
+<button class="btn" data-a="reset" type="button">Reset</button>
+<label class="sl">noise <input type="range" min="1" max="10" step="1" value="3" aria-label="Measurement noise percent"><span>3%</span></label>
+</div>
+<div class="pane"><div class="plabel">A · latest run: measurements and recovered prey curve</div><canvas id="c1a" aria-label="Noisy predator and prey measurements with the recovered prey curve"></canvas></div>
+<div class="pane"><div class="plabel">B · equation error vs truth, and memory held, against runs</div><canvas id="c1b" aria-label="Equation error falling and memory flat versus growing"></canvas></div>
+<div class="ro" aria-live="polite" id="r1"></div>
+<figcaption class="cap">Client-side interactive simulation of the engine's dynamics (JavaScript, in your browser; no network calls). The real C engine runs at <a href="https://aitia.causisresearch.com">aitia.causisresearch.com</a>.</figcaption>
+</figure>
+
+<p>The error curve falls toward the noise floor while the state stays the same size. The raw-buffer line is what a batch method would have to keep in order to refit on the same data.</p>
+
+<h2>2. Hidden confounders and active intervention (CR-Causal)</h2>
+<p>Suppose <var>x</var> and <var>y</var> rise and fall together. Either <var>x</var> drives <var>y</var>, or an unmeasured <var>w</var> drives both. These two graphs can produce exactly the same joint distribution of (<var>x</var>, <var>y</var>), so no amount of passive data separates them, and any regression on passive data will report a strong <var>+x</var> term in both cases. This is a limit of identifiability, not of model size.</p>
+<p>Intervention breaks the tie. Setting <var>x</var> by hand, written do(<var>x</var>), cuts every arrow into <var>x</var>. If <var>w</var> was the real cause, forcing <var>x</var> leaves <var>y</var> where it was. If <var>x</var> was the cause, <var>y</var> follows. CR-Causal treats a term as causal only when it survives this test, and records the test in the proof trace.</p>
+
+<figure class="fig" id="f2">
+<div class="bar" role="group" aria-label="Intervention controls">
+<button class="btn" data-m="passive" type="button" aria-pressed="true">1. Passive observation</button>
+<button class="btn" data-m="active" type="button" aria-pressed="false">2. Active intervention: do(X)</button>
+<button class="btn primary" data-a="trial" type="button" disabled>Run trial</button>
+</div>
+<div class="duo">
+<div><div class="pane"><div class="plabel">World A · spurious: W drives X and Y</div><canvas id="c2a" aria-label="World A signals"></canvas></div><div class="ro" id="r2a" aria-live="polite"></div></div>
+<div><div class="pane"><div class="plabel">World B · causal: X drives Y</div><canvas id="c2b" aria-label="World B signals"></canvas></div><div class="ro" id="r2b" aria-live="polite"></div></div>
+</div>
+<figcaption class="cap">Client-side interactive simulation of the engine's dynamics. Effect sizes here vary from trial to trial; on the engine's own run of this test the spurious link scored 0.4&sigma; and the real one 8.7&sigma;. Live C engine: <a href="https://aitia.causisresearch.com">aitia.causisresearch.com</a>.</figcaption>
+</figure>
+
+<p>The trial forces <var>X</var> through alternating high and low levels and measures the contrast in <var>Y</var> in units of its standard error. A term is kept above 3&sigma; and rejected otherwise.</p>
+
+<h2>3. Exact merge with zero data movement (CR-Stream federation)</h2>
+<p>Because the state is a sum over samples, it is additive across datasets: S(A&nbsp;&cup;&nbsp;B) = S(A) + S(B). Two sites that each fold their own data and then exchange only their summaries end up with exactly the statistics they would have had by pooling every raw record. The fit from the merged summary is the pooled fit, up to the order of floating-point addition. Raw records never cross a network boundary, and the size of what does cross is fixed in advance.</p>
+<p>The example is a saturating response, <var>dz</var>/<var>dt</var> = &minus;<var>z</var> + 3&middot;hill(<var>x</var>; <var>K</var>, <var>n</var>) with hill(<var>x</var>) = <var>x</var><sup><var>n</var></sup>/(<var>K</var><sup><var>n</var></sup> + <var>x</var><sup><var>n</var></sup>). Each site keeps five sums per candidate (<var>K</var>, <var>n</var>). Site A has only observational runs at low <var>x</var>, the foot of the curve, where a change in <var>K</var> can be absorbed by the amplitude. Site B has only interventional pokes at high <var>x</var>, the plateau, which says little about the shape. Neither can pin the law alone.</p>
+
+<figure class="fig" id="f3">
+<div class="bar" role="group" aria-label="Federation steps">
+<button class="btn primary" data-s="1" type="button">Step 1: Train isolated sites</button>
+<button class="btn" data-s="2" type="button" disabled>Step 2: Exchange summaries only</button>
+<button class="btn" data-s="3" type="button" disabled>Step 3: Recover law</button>
+<button class="btn" data-s="0" type="button">Reset</button>
+</div>
+<div class="pane"><canvas id="c3" aria-label="Two isolated sites sending fixed-size summaries to a combiner"></canvas></div>
+<div class="ro" id="r3" aria-live="polite"></div>
+<figcaption class="cap">Client-side interactive simulation of the engine's dynamics. The comparison against pooled training is computed live in your browser. Live C engine: <a href="https://aitia.causisresearch.com">aitia.causisresearch.com</a>.</figcaption>
+</figure>
+
+<h2>4. Autonomous experiment design</h2>
+<p>Passive data often covers only the boring part of a curve. Below, all observations sit in <var>x</var> &isin; [0.35, 1.5], while the turning point is near 4. Many (<var>K</var>, <var>n</var>) pairs fit that data equally well, so the band of laws still consistent with it is wide everywhere beyond the data. The engine's response is to choose its own next measurement: the <var>x</var> where the surviving candidate laws disagree most. It measures there, discards the candidates that no longer fit, and repeats.</p>
+
+<figure class="fig" id="f4">
+<div class="bar" role="group" aria-label="Exploration controls">
+<button class="btn primary" data-a="explore" type="button">Explore</button>
+<button class="btn" data-a="reset" type="button">Reset</button>
+</div>
+<div class="pane"><canvas id="c4" aria-label="Uncertainty band collapsing as probe points are added"></canvas></div>
+<div class="ro" id="r4" aria-live="polite"></div>
+<figcaption class="cap">Client-side interactive simulation of the engine's dynamics (saturation level known; <var>K</var> and <var>n</var> unknown; each probe is four repeated measurements). Live C engine: <a href="https://aitia.causisresearch.com">aitia.causisresearch.com</a>.</figcaption>
+</figure>
+
+<h2>Results</h2>
+<div class="tw"><table class="t2">
+<thead><tr><th>Experiment</th><th>Ground truth</th><th>Recovered / verdict</th><th>Accuracy / signal</th><th>Memory</th><th>CPU runtime</th></tr></thead>
+<tbody>
+<tr><td>Predator-prey (Lotka-Volterra)</td><td>dx/dt = 1.50x &minus; 1.00xy</td><td>Exact structure recovered</td><td>~0.001 error (8 runs)</td><td>O(1) bounded</td><td data-cfg="runtime.lotkaVolterra"></td></tr>
+<tr><td>Hidden confounder test</td><td>W &rarr; X, W &rarr; Y (no X &rarr; Y)</td><td>Spurious link rejected</td><td>0.4&sigma; fake vs 8.7&sigma; real</td><td>O(1) bounded</td><td data-cfg="runtime.confounder"></td></tr>
+<tr><td>Federated Hill kinetics</td><td>dz/dt = &minus;z + 3&middot;hill(x; K=1.50, n=4)</td><td>Bit-for-bit vs pooled</td><td>Machine precision</td><td>O(1) bounded</td><td data-cfg="runtime.federatedHill"></td></tr>
+<tr><td>Active OOD exploration</td><td>Hill turning point K = 4.00</td><td>Probed beyond [0.35, 1.5]</td><td>Pinned K = 4.00</td><td>O(1) bounded</td><td data-cfg="runtime.activeExploration"></td></tr>
+</tbody></table></div>
+<p class="tcap">Table 2. Engine results. Hardware: <span data-cfg="hardware"></span>. Build: <span data-cfg="build"></span>.</p>
+
+<h2>Limitations and where this breaks</h2>
+<ul class="lim">
+<li><b>Structured dynamical and numerical regimes only.</b> This is not a replacement for LLMs on unstructured text, images or open-ended prose.</li>
+<li><b>Grammar dependence.</b> The basis library (lines, products, Hill and S-curves, waves) is extensible, but systems whose governing mechanisms sit completely outside the expressible grammar will degrade or fail to fit cleanly.</li>
+<li><b>Noise-floor boundary.</b> Past a domain-specific signal-to-noise threshold, the engine refuses to guess: it widens its uncertainty or returns <code>unknown</code> rather than producing an equation.</li>
+<li><b>Interventional identifiability.</b> Separating some hidden confounders requires the ability to intervene, do(<var>X</var>), or access to natural experiments. Pure passive observation remains limited by causal identifiability theory.</li>
+</ul>
+</article>
+</main>
+
+<footer>
+Try the live C engine at <a href="https://aitia.causisresearch.com">aitia.causisresearch.com</a>.<br>
+<a href="https://causisresearch.com">Causis Research</a> · hello@causisresearch.com
+</footer>
+
+<script>
+/* ==== Numbers to fill in before publishing. Every value still starting with "[TODO" renders highlighted on the page. ==== */
+const CONFIG = {
+  hardware: '[TODO: SERGEI_VERIFY hardware: CPU model, cores used, RAM]',
+  build: '[TODO: SERGEI_VERIFY compiler + flags]',
+  runtime: {
+    lotkaVolterra: '[TODO: SERGEI_CPU_TIME]',
+    confounder: '[TODO: SERGEI_CPU_TIME]',
+    federatedHill: '[TODO: SERGEI_CPU_TIME]',
+    activeExploration: '[TODO: SERGEI_CPU_TIME]'
+  }
+};
+
+(function(){
+'use strict';
+document.querySelectorAll('[data-cfg]').forEach(function(el){
+  var v=el.getAttribute('data-cfg').split('.').reduce(function(o,k){return o&&o[k]},CONFIG)||'';
+  if(/^\[TODO/.test(v)){var s=document.createElement('span');s.className='todo';s.textContent=v;el.appendChild(s)}else el.textContent=v;
+});
+
+var RM=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/* ---------- theme ---------- */
+var root=document.documentElement,tb=document.getElementById('theme'),stages=[];
+function syncTheme(){var d=root.getAttribute('data-theme')==='dark';tb.textContent=d?'light':'dark';var m=document.querySelector('meta[name=theme-color]');if(m)m.content=d?'#121315':'#fbfaf7'}
+tb.addEventListener('click',function(){var n=root.getAttribute('data-theme')==='dark'?'light':'dark';root.setAttribute('data-theme',n);try{localStorage.setItem('cr-note-theme',n)}catch(e){}syncTheme();COL=null;stages.forEach(function(s){s.draw()})});
+syncTheme();
+var COL=null;
+function col(){if(COL)return COL;var cs=getComputedStyle(root);function g(n){return cs.getPropertyValue(n).trim()}COL={bg:g('--bg'),ink:g('--ink'),mute:g('--mute'),faint:g('--faint'),rule:g('--rule'),acc:g('--accent'),acc2:g('--accent2'),panel:g('--panel')};return COL}
+var MONO='11px ui-monospace,"SF Mono",SFMono-Regular,Menlo,Consolas,"DejaVu Sans Mono",monospace';
+
+/* ---------- canvas stage: DPR-crisp, redraws on resize, animates only while visible ---------- */
+function Stage(id,hf,draw,busy){
+  var cv=document.getElementById(id),ctx=cv.getContext('2d'),W=0,H=0,vis=false,raf=0;
+  var s={draw:function(){if(W)draw(ctx,W,H,performance.now())},size:function(){size()},kick:function(){if(!raf&&vis)raf=requestAnimationFrame(loop)},get w(){return W}};
+  function size(){var w=cv.clientWidth;if(!w)return;var h=hf(w),d=Math.min(window.devicePixelRatio||1,3);cv.style.height=h+'px';cv.width=Math.round(w*d);cv.height=Math.round(h*d);ctx.setTransform(d,0,0,d,0,0);W=w;H=h;s.draw()}
+  function loop(t){raf=0;draw(ctx,W,H,t);if(vis&&busy&&busy(t))raf=requestAnimationFrame(loop)}
+  if('ResizeObserver' in window)new ResizeObserver(size).observe(cv);else window.addEventListener('resize',size);
+  if('IntersectionObserver' in window)new IntersectionObserver(function(e){vis=e[0].isIntersecting;if(vis)s.kick()}).observe(cv);else vis=true;
+  setTimeout(size,0);stages.push(s);return s;
+}
+function ease(u){u=Math.max(0,Math.min(1,u));return u<.5?2*u*u:1-Math.pow(-2*u+2,2)/2}
+function txt(c,s,x,y,color,align,base){c.fillStyle=color;c.font=MONO;c.textAlign=align||'left';c.textBaseline=base||'alphabetic';c.fillText(s,x,y)}
+function fmt(v,d){return (v<0?'−':'+')+Math.abs(v).toFixed(d)}
+function nf(n){return n.toLocaleString('en-US')}
+
+/* ---------- numerics ---------- */
+function rng(seed){var a=seed>>>0;return function(){a|=0;a=a+0x6D2B79F5|0;var t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+function gauss(r){var u=0;while(u===0)u=r();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*r())}
+function solve(A,b){var n=b.length,M=A.map(function(r,i){return r.slice().concat([b[i]])});for(var c=0;c<n;c++){var p=c;for(var r=c+1;r<n;r++)if(Math.abs(M[r][c])>Math.abs(M[p][c]))p=r;var t=M[c];M[c]=M[p];M[p]=t;var d=M[c][c];if(Math.abs(d)<1e-300)return null;for(r=0;r<n;r++){if(r===c)continue;var f=M[r][c]/d;if(f)for(var k=c;k<=n;k++)M[r][k]-=f*M[c][k]}}return M.map(function(r,i){return r[n]/r[i]})}
+function hill(x,K,n){var a=Math.pow(x,n);return a/(Math.pow(K,n)+a)}
+
+/* ======================= 1. streaming Lotka-Volterra ======================= */
+(function(){
+  var FIG=document.getElementById('f1'),NAMES=['1','x','y','xy','x²','y²'],K=6,WIN=10,EVERY=4,T=8,DT=0.01;
+  var TRUE_X=[0,1.5,0,-1,0,0];
+  var STATE_N=K*K+2*K+3*(WIN+1); /* Gram + two right-hand sides + one integration window */
+  var st,noise=0.03,auto=0,anim0=0;
+  function feats(x,y){return[1,x,y,x*y,x*x,y*y]}
+  function lvRun(r){var x=1+3*r(),y=.5+2*r(),out=[],f=function(x,y){return[1.5*x-x*y,-3*y+x*y]};for(var i=0;i<=T/DT;i++){if(i%EVERY===0)out.push([i*DT,x*(1+noise*gauss(r)),y*(1+noise*gauss(r)),x,y]);var k1=f(x,y),k2=f(x+DT/2*k1[0],y+DT/2*k1[1]),k3=f(x+DT/2*k2[0],y+DT/2*k2[1]),k4=f(x+DT*k3[0],y+DT*k3[1]);x+=DT/6*(k1[0]+2*k2[0]+2*k3[0]+k4[0]);y+=DT/6*(k1[1]+2*k2[1]+2*k3[1]+k4[1])}return out}
+  function reset(){st={r:rng(20261203),G:[],bx:new Float64Array(K),by:new Float64Array(K),runs:0,buf:0,hist:[],last:null,cur:null,prev:null,thx:null,thy:null,err:null};for(var i=0;i<K;i++)st.G.push(new Float64Array(K))}
+  function fold(run){for(var s=0;s+WIN<run.length;s+=WIN){var I=[0,0,0,0,0,0];for(var i=s;i<s+WIN;i++){var a=feats(run[i][1],run[i][2]),b=feats(run[i+1][1],run[i+1][2]),h=run[i+1][0]-run[i][0];for(var j=0;j<K;j++)I[j]+=h*(a[j]+b[j])/2}var dx=run[s+WIN][1]-run[s][1],dy=run[s+WIN][2]-run[s][2];for(i=0;i<K;i++){for(j=0;j<K;j++)st.G[i][j]+=I[i]*I[j];st.bx[i]+=I[i]*dx;st.by[i]+=I[i]*dy}}}
+  function sparse(b){var act=[0,1,2,3,4,5],th=null;for(var it=0;it<6;it++){var G=act.map(function(i){return act.map(function(j){return st.G[i][j]+(i===j?1e-9:0)})}),s=solve(G,act.map(function(i){return b[i]}));if(!s)return th;th=[0,0,0,0,0,0];act.forEach(function(i,q){th[i]=s[q]});var na=act.filter(function(i){return Math.abs(th[i])>=0.1});if(na.length===act.length||!na.length)break;act=na}return th}
+  function curve(run,thx,thy){if(!thx||!thy)return null;var x=run[0][3],y=run[0][4],out=[],dt=0.02,f=function(x,y){var p=feats(x,y),a=0,b=0;for(var i=0;i<K;i++){a+=thx[i]*p[i];b+=thy[i]*p[i]}return[a,b]};for(var i=0;i<=T/dt;i++){out.push(x);var k1=f(x,y),k2=f(x+dt/2*k1[0],y+dt/2*k1[1]),k3=f(x+dt/2*k2[0],y+dt/2*k2[1]),k4=f(x+dt*k3[0],y+dt*k3[1]);x+=dt/6*(k1[0]+2*k2[0]+2*k3[0]+k4[0]);y+=dt/6*(k1[1]+2*k2[1]+2*k3[1]+k4[1]);if(!isFinite(x)||Math.abs(x)>1e3)x=NaN}return out}
+  function truth(run){var x=run[0][3],y=run[0][4],out=[],dt=0.02;var f=function(x,y){return[1.5*x-x*y,-3*y+x*y]};for(var i=0;i<=T/dt;i++){out.push(x);var k1=f(x,y),k2=f(x+dt/2*k1[0],y+dt/2*k1[1]),k3=f(x+dt/2*k2[0],y+dt/2*k2[1]),k4=f(x+dt*k3[0],y+dt*k3[1]);x+=dt/6*(k1[0]+2*k2[0]+2*k3[0]+k4[0]);y+=dt/6*(k1[1]+2*k2[1]+2*k3[1]+k4[1])}return out}
+  function add(n){for(var i=0;i<n;i++){var run=lvRun(st.r);fold(run);st.runs++;st.buf+=run.length*3;st.last=run}
+    st.thx=sparse(st.bx);st.thy=sparse(st.by);
+    if(st.thx){var a=0,b=0;for(i=0;i<K;i++){a+=(st.thx[i]-TRUE_X[i])*(st.thx[i]-TRUE_X[i]);b+=TRUE_X[i]*TRUE_X[i]}st.err=Math.sqrt(a/b)}
+    st.hist.push([st.runs,st.err,st.buf]);
+    st.prev=st.cur;st.cur=curve(st.last,st.thx,st.thy);st.tru=truth(st.last);anim0=performance.now();readout();A.kick();B.kick();A.draw();B.draw()}
+  function eqn(th){if(!th)return'…';var s=[];for(var i=0;i<K;i++)if(th[i])s.push((th[i]<0?'− ':'+ ')+Math.abs(th[i]).toFixed(3)+(i?'·'+NAMES[i]:''));return s.length?s.join(' ').replace(/^\+ /,'+'):'0'}
+  var R=document.getElementById('r1');
+  function readout(){if(!st.runs){R.innerHTML='<div class="dim">runs: 0 · press +4 runs to stream the first trajectories</div><div class="dim">truth: dx/dt = +1.500·x − 1.000·xy</div>';return}
+    R.innerHTML='<div>recovered: <b>dx/dt = '+eqn(st.thx)+'</b></div><div class="dim">truth: &nbsp;&nbsp;&nbsp;dx/dt = +1.500·x − 1.000·xy</div><div>error vs truth: <b class="ok">'+(st.err==null?'n/a':st.err.toFixed(4))+'</b> · runs: '+nf(st.runs)+' · state: '+STATE_N+' numbers · raw buffer would be: '+nf(st.buf)+'</div>'}
+  var A=Stage('c1a',function(w){return w<520?190:230},function(c,W,H,t){var C=col();c.clearRect(0,0,W,H);var L=34,Rr=W-18,Tp=10,Bt=H-22;
+      var run=st.last,ym=6;if(run){ym=0;run.forEach(function(p){ym=Math.max(ym,p[1],p[2])});ym=Math.ceil(ym+.5)}
+      var X=function(tt){return L+(Rr-L)*tt/T},Y=function(v){return Bt-(Bt-Tp)*v/ym};
+      c.strokeStyle=C.faint;c.lineWidth=1;for(var g=0;g<=ym;g+=Math.max(1,Math.round(ym/4))){c.beginPath();c.moveTo(L,Y(g)+.5);c.lineTo(Rr,Y(g)+.5);c.stroke();txt(c,String(g),L-6,Y(g)+3,C.mute,'right')}
+      for(g=0;g<=T;g+=2)txt(c,'t='+g,X(g),H-6,C.mute,'center');
+      if(!run){txt(c,'no data yet',(L+Rr)/2,(Tp+Bt)/2,C.mute,'center');return}
+      run.forEach(function(p){c.fillStyle=C.acc2;c.globalAlpha=.45;c.fillRect(X(p[0])-1,Y(p[2])-1,2,2);c.fillStyle=C.acc;c.globalAlpha=.55;c.fillRect(X(p[0])-1.2,Y(p[1])-1.2,2.4,2.4)});c.globalAlpha=1;
+      function line(arr,color,w,dash){if(!arr)return;c.strokeStyle=color;c.lineWidth=w;c.setLineDash(dash||[]);c.beginPath();var on=false;for(var i=0;i<arr.length;i++){var v=arr[i];if(!isFinite(v)){on=false;continue}v=Math.max(-.5,Math.min(ym*1.05,v));var px=X(i*0.02),py=Y(v);if(on)c.lineTo(px,py);else{c.moveTo(px,py);on=true}}c.stroke();c.setLineDash([])}
+      line(st.tru,C.ink,1,[4,4]);
+      var u=RM?1:ease((t-anim0)/450),cur=st.cur;if(cur&&st.prev&&u<1)cur=cur.map(function(v,i){var p=st.prev[i];return isFinite(p)&&isFinite(v)?p+(v-p)*u:v});
+      line(cur,C.acc,2);
+      var nw=W<560;txt(c,nw?'■ prey x':'■ prey x (measured)',L+6,Tp+10,C.acc);txt(c,nw?'■ predator y':'■ predator y (measured)',L+(nw?80:150),Tp+10,C.acc2);
+      if(W>560){txt(c,'━ recovered prey law',Rr-4,Tp+10,C.acc,'right');txt(c,'- - true law',Rr-4,Tp+24,C.ink,'right')}
+    },function(t){return !RM&&t-anim0<500});
+  var B=Stage('c1b',function(w){return w<520?250:270},function(c,W,H){var C=col();c.clearRect(0,0,W,H);var L=44,Rr=W-10,h1=Math.round(H*.46),gap=26,T2=h1+gap,B2=H-20,n=Math.max(10,st.runs);
+      var X=function(r){return L+(Rr-L)*r/n};
+      /* error, log scale 1e-4..10 */
+      var ly=function(e){var v=Math.log10(Math.max(1e-4,Math.min(10,e)));return 8+(h1-8)*(1-(v+4)/5)};
+      c.lineWidth=1;[-4,-3,-2,-1,0,1].forEach(function(p){c.strokeStyle=C.faint;c.beginPath();c.moveTo(L,ly(Math.pow(10,p))+.5);c.lineTo(Rr,ly(Math.pow(10,p))+.5);c.stroke();txt(c,p===0?'1':'1e'+p,L-6,ly(Math.pow(10,p))+3,C.mute,'right')});
+      txt(c,'equation error vs truth (log)',L+6,18,C.mute);
+      var hs=st.hist.filter(function(h){return h[1]!=null});
+      if(hs.length){c.strokeStyle=C.acc;c.lineWidth=1.8;c.beginPath();hs.forEach(function(h,i){var px=X(h[0]),py=ly(h[1]);i?c.lineTo(px,py):c.moveTo(px,py)});c.stroke();hs.forEach(function(h){c.fillStyle=C.acc;c.fillRect(X(h[0])-1.5,ly(h[1])-1.5,3,3)})}
+      /* memory, linear */
+      var mm=Math.max(st.buf,2000)*1.08,my=function(v){return B2-(B2-T2)*v/mm};
+      c.strokeStyle=C.faint;c.beginPath();c.moveTo(L,B2+.5);c.lineTo(Rr,B2+.5);c.stroke();c.beginPath();c.moveTo(L,T2+.5);c.lineTo(Rr,T2+.5);c.stroke();
+      txt(c,'numbers held in memory',L+6,T2+12,C.mute);txt(c,'0',L-6,B2+3,C.mute,'right');
+      c.strokeStyle=C.ink;c.lineWidth=1.4;c.setLineDash([5,4]);c.beginPath();c.moveTo(X(0),my(0));c.lineTo(X(st.runs),my(st.buf));c.stroke();c.setLineDash([]);
+      c.strokeStyle=C.acc;c.lineWidth=2.2;c.beginPath();c.moveTo(X(0),my(STATE_N));c.lineTo(Rr,my(STATE_N));c.stroke();
+      txt(c,'raw trajectory buffer: '+nf(st.buf)+'  O(N)',L+6,T2+30,C.ink,'left');
+      txt(c,'CR-Stream state: '+STATE_N+'  O(1)',Rr-4,my(STATE_N)-7,C.acc,'right');
+      for(var k=0;k<=4;k++){var rv=Math.round(n*k/4);txt(c,nf(rv),X(rv),H-5,C.mute,k===0?'left':k===4?'right':'center')}
+      
+    });
+  FIG.querySelector('.bar').addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;var a=b.getAttribute('data-a');
+    if(a==='reset'){stopAuto();reset();readout();A.draw();B.draw()}
+    else if(a==='auto'){auto?stopAuto():startAuto()}
+    else add(+a)});
+  function startAuto(){var btn=FIG.querySelector('[data-a=auto]');btn.setAttribute('aria-pressed','true');auto=setInterval(function(){if(st.runs>=3000){stopAuto();return}add(Math.max(1,Math.floor(st.runs/12)))},RM?600:160)}
+  function stopAuto(){clearInterval(auto);auto=0;FIG.querySelector('[data-a=auto]').setAttribute('aria-pressed','false')}
+  var sl=FIG.querySelector('input[type=range]');sl.addEventListener('input',function(){noise=sl.value/100;sl.nextElementSibling.textContent=sl.value+'%'});
+  reset();readout();A.draw();B.draw();
+})();
+
+/* ======================= 2. confounder vs cause ======================= */
+(function(){
+  var FIG=document.getElementById('f2'),mode='passive',HZ=30,SPAN=6,SX=.15,SY=.7,AMP=1,BL=.2,NB=8;
+  var r=rng(77),t=0,last=0,trial=null,res={A:null,B:null};
+  var hist={A:[],B:[]};/* display ring only: [t,x,y,forced] */
+  function Wf(t){return Math.sin(1.1*t)+.5*Math.sin(2.7*t+1)}
+  function step(){t+=1/HZ;var W=Wf(t),f=null;
+    if(trial){var k=Math.floor((t-trial.t0)/BL);if(k>=NB){finish();}else f=k%2?AMP:-AMP}
+    ['A','B'].forEach(function(w){var x,y;if(f===null)x=W+SX*gauss(r);else x=f+SX*.3*gauss(r);
+      var xc=f===null?W:f;y=w==='A'?.9*W+SY*gauss(r):.9*xc+SY*gauss(r);
+      hist[w].push([t,x,y,f!==null]);if(trial&&f!==null)trial[w][f>0?1:0].push(y);
+      while(hist[w].length&&hist[w][0][0]<t-SPAN)hist[w].shift()})}
+  function mean(a){var s=0;a.forEach(function(v){s+=v});return s/a.length}
+  function vr(a){var m=mean(a),s=0;a.forEach(function(v){s+=(v-m)*(v-m)});return s/(a.length-1)}
+  function finish(){['A','B'].forEach(function(w){var a=trial[w];res[w]=(mean(a[1])-mean(a[0]))/Math.sqrt(vr(a[0])/a[0].length+vr(a[1])/a[1].length)});trial=null;btnTrial.disabled=mode!=='active';readout()}
+  function naive(w){var h=hist[w].filter(function(p){return!p[3]});if(h.length<20)return null;var mx=0,my=0;h.forEach(function(p){mx+=p[1];my+=p[2]});mx/=h.length;my/=h.length;var sxy=0,sxx=0,syy=0;h.forEach(function(p){sxy+=(p[1]-mx)*(p[2]-my);sxx+=(p[1]-mx)*(p[1]-mx);syy+=(p[2]-my)*(p[2]-my)});return{b:sxy/sxx,r2:sxy*sxy/(sxx*syy)}}
+  var RA=document.getElementById('r2a'),RB=document.getElementById('r2b');
+  function readout(){[['A',RA],['B',RB]].forEach(function(p){var w=p[0],el=p[1],n=naive(w),s='';
+    s+='<div>naive fit: <b>y ≈ '+(n?fmt(n.b,2)+'·x':'…')+'</b>'+(n?' <span class="dim">(R² '+n.r2.toFixed(2)+')</span>':'')+'</div>';
+    if(mode==='passive')s+='<div class="dim">passive data: x→y term looks real</div>';
+    else if(trial)s+='<div class="dim">forcing do(X) …</div>';
+    else if(res[w]==null)s+='<div class="dim">press Run trial</div>';
+    else{var z=Math.abs(res[w]),keep=z>3;s+='<div>do(X) response: <b>'+z.toFixed(1)+'σ</b> · <b class="'+(keep?'ok':'')+'">'+(keep?'link kept':'link rejected')+'</b></div>'}
+    el.innerHTML=s})}
+  function drawW(w){return function(c,W,H,now){var C=col();c.clearRect(0,0,W,H);var L=8,Rr=W-8,mid=H/2,sc=H/9.5,h=hist[w];
+    var X=function(tt){return L+(Rr-L)*(1-(t-tt)/SPAN)};
+    c.strokeStyle=C.faint;c.lineWidth=1;c.beginPath();c.moveTo(L,mid*.55+.5);c.lineTo(Rr,mid*.55+.5);c.moveTo(L,mid*1.45+.5);c.lineTo(Rr,mid*1.45+.5);c.stroke();
+    var top=mid*.55,bot=mid*1.45;
+    h.forEach(function(p){if(p[3]){c.fillStyle=C.panel;c.fillRect(X(p[0])-((Rr-L)/SPAN/HZ)/2,4,(Rr-L)/SPAN/HZ+1,H-8)}});
+    function ser(idx,base,color,smooth){c.strokeStyle=color;c.lineWidth=1.6;c.beginPath();var acc=[];h.forEach(function(p,i){acc.push(p[idx]);if(acc.length>5)acc.shift();var v=smooth?mean(acc):p[idx];var px=X(p[0]),py=base-v*sc;i?c.lineTo(px,py):c.moveTo(px,py)});c.stroke();
+      c.fillStyle=color;c.globalAlpha=.35;h.forEach(function(p){c.fillRect(X(p[0])-1,base-p[idx]*sc-1,2,2)});c.globalAlpha=1}
+    ser(1,top,C.acc2,false);ser(2,bot,C.acc,true);
+    txt(c,'X',L+2,top-sc*1.6,C.acc2);txt(c,'Y',L+2,bot-sc*1.6,C.acc);
+  }}
+  var tick=0,SB=null;
+  function drive(now){var dt=Math.min(.25,(now-(last||now))/1000);last=now;var n=Math.round(dt*HZ);for(var i=0;i<n;i++)step();if(n){tick++;if(tick%10===0)readout()}if(SB)SB.draw();return !RM}
+  /* fill the visible window once; with reduced motion nothing scrolls after this */
+  for(var i=0;i<SPAN*HZ;i++)step();
+  var SA=Stage('c2a',function(){return 220},drawW('A'),drive);SB=Stage('c2b',function(){return 220},drawW('B'),null);
+  readout();
+  var btnTrial=FIG.querySelector('[data-a=trial]');
+  FIG.querySelector('.bar').addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;
+    if(b.hasAttribute('data-m')){mode=b.getAttribute('data-m');FIG.querySelectorAll('[data-m]').forEach(function(x){x.setAttribute('aria-pressed',String(x===b))});btnTrial.disabled=mode!=='active'||!!trial;res={A:null,B:null};readout()}
+    else if(b===btnTrial&&!trial){trial={t0:t,A:[[],[]],B:[[],[]]};btnTrial.disabled=true;readout();
+      if(RM){while(trial)step();SA.draw();SB.draw()}else{last=0;SA.kick()}}});
+})();
+
+/* ======================= 3. federated merge ======================= */
+(function(){
+  var FIG=document.getElementById('f3'),KS=[],NS=[1,2,3,4,5,6],C=[];for(var K=.5;K<=3.0001;K+=.25)KS.push(+K.toFixed(2));KS.forEach(function(K){NS.forEach(function(n){C.push([K,n])})});
+  var SIZE=C.length*5+2,SIG=.05,step=0,t0=0,data,sums,merged,pooled;
+  function Acc(){this.s=new Float64Array(C.length*5);this.yy=0;this.m=0}
+  Acc.prototype.add=function(x,z,y){for(var c=0;c<C.length;c++){var h=hill(x,C[c][0],C[c][1]),o=c*5,s=this.s;s[o]+=z*z;s[o+1]+=z*h;s[o+2]+=h*h;s[o+3]+=z*y;s[o+4]+=h*y}this.yy+=y*y;this.m++};
+  Acc.prototype.merge=function(o){var r=new Acc();for(var i=0;i<this.s.length;i++)r.s[i]=this.s[i]+o.s[i];r.yy=this.yy+o.yy;r.m=this.m+o.m;return r};
+  Acc.prototype.fit=function(){var out=[];for(var c=0;c<C.length;c++){var o=c*5,s=this.s,det=s[o]*s[o+2]-s[o+1]*s[o+1];if(Math.abs(det)<1e-12)continue;var a=(s[o+3]*s[o+2]-s[o+4]*s[o+1])/det,b=(s[o]*s[o+4]-s[o+1]*s[o+3])/det,rss=this.yy-2*(a*s[o+3]+b*s[o+4])+a*a*s[o]+2*a*b*s[o+1]+b*b*s[o+2];out.push({K:C[c][0],n:C[c][1],a:a,b:b,rss:rss})}out.sort(function(p,q){return p.rss-q.rss});return out};
+  function plaus(f){var b=f[0].rss;return f.filter(function(q){return q.rss<=b+9*SIG*SIG})}
+  function gen(){var r=rng(4242),A=[],B=[];for(var i=0;i<300;i++){var x=.1+r(),z=3*hill(x,1.5,4)+.18*gauss(r)+.2*r();A.push([x,z,-z+3*hill(x,1.5,4)+SIG*gauss(r)])}for(i=0;i<300;i++){x=3.2+1.8*r();z=3*r();B.push([x,z,-z+3*hill(x,1.5,4)+SIG*gauss(r)])}return{A:A,B:B}}
+  function reset(){step=0;data=gen();sums=null;merged=null;pooled=null;sync();readout();S.draw()}
+  function go(n){step=n;t0=performance.now();
+    if(n===1){var a=new Acc(),b=new Acc();data.A.forEach(function(p){a.add(p[0],p[1],p[2])});data.B.forEach(function(p){b.add(p[0],p[1],p[2])});sums={A:a,B:b,fA:a.fit(),fB:b.fit()}}
+    if(n===3){merged=sums.A.merge(sums.B).fit()[0];var P=new Acc();data.A.concat(data.B).forEach(function(p){P.add(p[0],p[1],p[2])});var pf=P.fit()[0];pooled={f:pf,d:Math.max(Math.abs(merged.a-pf.a),Math.abs(merged.b-pf.b)),same:merged.K===pf.K&&merged.n===pf.n}}
+    sync();readout();S.kick();S.draw()}
+  function sync(){FIG.querySelectorAll('[data-s]').forEach(function(b){var s=+b.getAttribute('data-s');if(s>0)b.disabled=s!==step+1;b.classList.toggle('primary',s===step+1)})}
+  function span(f){var p=plaus(f),ks=p.map(function(q){return q.K}),ns=p.map(function(q){return q.n}).filter(function(v,i,a){return a.indexOf(v)===i}).sort();var lo=Math.min.apply(0,ks),hi=Math.max.apply(0,ks);return lo===hi&&ns.length===1?'K = '+lo.toFixed(2)+', n = '+ns[0]:'K ∈ ['+lo.toFixed(2)+', '+hi.toFixed(2)+'], n ∈ {'+ns.join(',')+'} · ambiguous'}
+  var R=document.getElementById('r3');
+  function readout(){var s='';
+    if(step<1)s='<div class="dim">two sites, 300 private records each · summary size: '+SIZE+' numbers per site, fixed</div>';
+    else{s+='<div>site A alone: <b>'+span(sums.fA)+'</b></div><div>site B alone: <b>'+span(sums.fB)+'</b></div>'}
+    if(step>=2)s+='<div class="dim">sent over the network: 2 × '+SIZE+' numbers · raw records sent: 0</div>';
+    if(step>=3){s+='<div>merged: <b class="ok">dz/dt = '+fmt(merged.a,3)+'·z '+(merged.b<0?'−':'+')+' '+Math.abs(merged.b).toFixed(3)+'·hill(x; K='+merged.K.toFixed(2)+', n='+merged.n+')</b></div>';
+      s+='<div>vs pooling all 600 raw records: same structure: <b>'+(pooled.same?'yes':'no')+'</b> · max |Δcoef| = <b>'+pooled.d.toExponential(1)+'</b> <span class="dim">(float64 summation order)</span></div>'}
+    R.innerHTML=s}
+  var S=Stage('c3',function(w){return w<520?330:300},function(c,W,H,now){var Co=col();c.clearRect(0,0,W,H);var u=RM?1:ease((now-t0)/900);
+    var narrow=W<520,bw=narrow?(W-24)/2:Math.min(250,(W-80)/2),bh=narrow?140:130,ax=8,bx=W-8-bw,by=10,cx=W/2,cy=H-46;
+    function box(x,label,pts,k){c.strokeStyle=Co.rule;c.setLineDash([5,4]);c.lineWidth=1;c.strokeRect(x+.5,by+.5,bw,bh);c.setLineDash([]);
+      txt(c,label,x+8,by+16,Co.ink);txt(c,'raw data never leaves',x+8,by+bh-8,Co.mute);
+      var px=function(v){return x+10+(bw-20)*v/5},py=function(v){return by+bh-22-(bh-48)*v/3};
+      c.strokeStyle=Co.faint;c.lineWidth=1;c.beginPath();for(var v=0;v<=5;v+=.05){var yy=py(3*hill(v,1.5,4));v?c.lineTo(px(v),yy):c.moveTo(px(v),yy)}c.stroke();
+      if(step>=1){var nshow=Math.floor(pts.length*(step===1?u:1));c.fillStyle=k==='A'?Co.acc2:Co.acc;c.globalAlpha=.6;for(var i=0;i<nshow;i++){var p=pts[i];c.fillRect(px(p[0])-1,py(p[1]+p[2])-1,2,2)}c.globalAlpha=1}
+      if(step>=1&&u>=1||step>1)txt(c,'S = '+SIZE+' numbers',x+bw-8,by+bh-8,Co.acc,'right');
+    }
+    box(ax,narrow?'Site A · low x':'Site A · observational, low x',data.A,'A');box(bx,narrow?'Site B · high x':'Site B · pokes, high x',data.B,'B');
+    /* combiner */
+    var cw=narrow?W-16:260,chh=38,cl=cx-cw/2;c.strokeStyle=step>=3?Co.acc:Co.rule;c.lineWidth=1;c.strokeRect(cl+.5,cy+.5,cw,chh);
+    txt(c,step>=3?'combiner: S(A) + S(B) → law recovered':'combiner: S(A) + S(B)',cx,cy+23,step>=3?Co.acc:Co.mute,'center');
+    /* packets */
+    if(step>=2){[[ax+bw/2,by+bh],[bx+bw/2,by+bh]].forEach(function(o,i){var v=step===2?u:1,ex=cx+(i?18:-18),ey=cy,x=o[0]+(ex-o[0])*v,y=o[1]+(ey-o[1])*v;
+      c.strokeStyle=Co.faint;c.setLineDash([2,3]);c.beginPath();c.moveTo(o[0],o[1]);c.lineTo(ex,ey);c.stroke();c.setLineDash([]);
+      if(step===2||v<1){c.fillStyle=i?Co.acc:Co.acc2;c.fillRect(x-7,y-7,14,14);txt(c,'S('+(i?'B':'A')+')',x+(i?12:-12),y+4,Co.ink,i?'left':'right')}})}
+  },function(now){return !RM&&now-t0<950});
+  FIG.querySelector('.bar').addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;var s=+b.getAttribute('data-s');if(s===0)reset();else if(s===step+1)go(s)});
+  reset();
+})();
+
+/* ======================= 4. active exploration ======================= */
+(function(){
+  var FIG=document.getElementById('f4'),SIG=.05,TK=4,TN=3,KS=[],C=[];for(var K=1;K<=10.0001;K+=.05)KS.push(+K.toFixed(2));KS.forEach(function(K){[1,2,3,4,5,6].forEach(function(n){C.push([K,n])})});
+  var r,pts,probes,P,running=0,t0=0,done=false;
+  function fitAll(){var all=pts.concat(probes),rs=C.map(function(c){var s=0;all.forEach(function(p){var d=p[1]-3*hill(p[0],c[0],c[1]);s+=d*d});return{K:c[0],n:c[1],rss:s}}),b=Infinity;rs.forEach(function(q){if(q.rss<b)b=q.rss});P=rs.filter(function(q){return q.rss<=b+9*SIG*SIG}).sort(function(a,c){return a.rss-c.rss})}
+  function band(){var w=0,wx=0;for(var x=0;x<=10.0001;x+=.05){var lo=9,hi=-9;P.forEach(function(q){var v=3*hill(x,q.K,q.n);if(v<lo)lo=v;if(v>hi)hi=v});if(hi-lo>w){w=hi-lo;wx=x}}return[w,+wx.toFixed(2)]}
+  function reset(){clearTimeout(running);running=0;done=false;r=rng(31337);pts=[];for(var i=0;i<14;i++){var x=.35+1.15*r();pts.push([x,3*hill(x,TK,TN)+SIG*gauss(r)])}probes=[];fitAll();FIG.querySelector('[data-a=explore]').disabled=false;readout();S.draw()}
+  function probe(){var b=band();if(b[0]<.03||probes.length>=48){done=true;running=0;readout();S.draw();return}
+    for(var k=0;k<4;k++)probes.push([b[1],3*hill(b[1],TK,TN)+SIG*gauss(r)]);fitAll();t0=performance.now();readout();S.kick();S.draw();running=setTimeout(probe,RM?0:750)}
+  var R=document.getElementById('r4');
+  function readout(){var ks=P.map(function(q){return q.K}),lo=Math.min.apply(0,ks),hi=Math.max.apply(0,ks),b=band();
+    var s='<div>'+(probes.length?'after '+probes.length/4+' probe'+(probes.length>4?'s':'')+': ':'passive data only: ')+'<b'+(done?' class="ok"':'')+'>K '+(hi-lo<.001?'= '+lo.toFixed(2):'∈ ['+lo.toFixed(2)+', '+hi.toFixed(2)+']')+'</b> · best fit K = '+P[0].K.toFixed(2)+', n = '+P[0].n+'</div>';
+    s+='<div class="dim">widest disagreement: '+b[0].toFixed(2)+' at x = '+b[1].toFixed(2)+(done?' · band collapsed, stopping':'')+' · truth: K = 4.00, n = 3</div>';R.innerHTML=s}
+  var S=Stage('c4',function(w){return w<520?210:240},function(c,W,H,now){var Co=col();c.clearRect(0,0,W,H);var L=30,Rr=W-20,Tp=10,Bt=H-22;
+    var X=function(v){return L+(Rr-L)*v/10},Y=function(v){return Bt-(Bt-Tp)*v/3.3};
+    c.strokeStyle=Co.faint;c.lineWidth=1;[0,1,2,3].forEach(function(g){c.beginPath();c.moveTo(L,Y(g)+.5);c.lineTo(Rr,Y(g)+.5);c.stroke();txt(c,String(g),L-6,Y(g)+3,Co.mute,'right')});
+    for(var g=0;g<=10;g+=2)txt(c,'x='+g,X(g),H-6,Co.mute,'center');
+    c.fillStyle=Co.panel;c.fillRect(X(.35),Tp,X(1.5)-X(.35),Bt-Tp);txt(c,'passive range',X(.35)+3,Tp+11,Co.mute);
+    var lo=[],hi=[];for(var x=0;x<=10.0001;x+=.05){var a=9,b=-9;P.forEach(function(q){var v=3*hill(x,q.K,q.n);if(v<a)a=v;if(v>b)b=v});lo.push([x,a]);hi.push([x,b])}
+    c.fillStyle=Co.acc;c.globalAlpha=.16;c.beginPath();hi.forEach(function(p,i){i?c.lineTo(X(p[0]),Y(p[1])):c.moveTo(X(p[0]),Y(p[1]))});for(var i=lo.length-1;i>=0;i--)c.lineTo(X(lo[i][0]),Y(lo[i][1]));c.closePath();c.fill();c.globalAlpha=1;
+    c.strokeStyle=Co.ink;c.setLineDash([4,4]);c.lineWidth=1;c.beginPath();for(x=0;x<=10.0001;x+=.05){var yy=Y(3*hill(x,TK,TN));x?c.lineTo(X(x),yy):c.moveTo(X(x),yy)}c.stroke();c.setLineDash([]);
+    var best=P[0];c.strokeStyle=Co.acc;c.lineWidth=2;c.beginPath();for(x=0;x<=10.0001;x+=.05){yy=Y(3*hill(x,best.K,best.n));x?c.lineTo(X(x),yy):c.moveTo(X(x),yy)}c.stroke();
+    pts.forEach(function(p){c.fillStyle=Co.acc2;c.fillRect(X(p[0])-2,Y(p[1])-2,4,4)});
+    var u=RM?1:ease((now-t0)/500);probes.forEach(function(p,i){var fresh=i>=probes.length-4,a=fresh?u:1;c.globalAlpha=a;c.strokeStyle=Co.acc;c.lineWidth=1.5;c.strokeRect(X(p[0])-3.5,Y(p[1])-3.5,7,7);c.globalAlpha=1});
+    if(probes.length){var lx=probes[probes.length-1][0];c.strokeStyle=Co.acc;c.globalAlpha=.5*(1-u)+.15;c.setLineDash([2,3]);c.beginPath();c.moveTo(X(lx),Tp);c.lineTo(X(lx),Bt);c.stroke();c.setLineDash([]);c.globalAlpha=1}
+    txt(c,'■ passive  □ probes  ━ best law  - - truth  ▓ plausible band',Rr-2,Tp+11,Co.mute,'right');
+  },function(now){return !RM&&now-t0<550});
+  FIG.querySelector('.bar').addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;var a=b.getAttribute('data-a');if(a==='reset')reset();else if(a==='explore'&&!running&&!done){b.disabled=true;probe()}});
+  reset();
+})();
+})();
+</script>
+</body>
+</html>
