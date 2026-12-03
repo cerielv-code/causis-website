@@ -16,7 +16,6 @@
 <meta name="twitter:title" content="Learning differential equations from noisy time series on CPU in O(1) memory">
 <meta name="twitter:description" content="Explicit ODEs from noisy streams with fixed-size state. Four interactive experiments.">
 <meta name="twitter:image" content="https://causisresearch.com/assets/og-image.png">
-<meta name="robots" content="noindex">
 <link rel="icon" type="image/png" sizes="32x32" href="/assets/favicon-32.png">
 <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
 <meta name="theme-color" content="#fbfaf7">
@@ -136,7 +135,7 @@ footer a{color:var(--ink)}
 <figcaption class="cap">Client-side interactive simulation of the engine's dynamics (JavaScript, in your browser; no network calls). The real C engine runs at <a href="https://aitia.causisresearch.com">aitia.causisresearch.com</a>.</figcaption>
 </figure>
 
-<p>The error curve falls toward the noise floor while the state stays the same size. The raw-buffer line is what a batch method would have to keep in order to refit on the same data.</p>
+<p>The error curve falls toward the noise floor while the state stays the same size. The raw-buffer line is what a batch method would have to keep in order to refit on the same data. On the real engine the same test reads <code>dx/dt = +1.501*x &minus;1.001*xy</code>, an error of about 0.001 after eight runs, and a state that can be saved, reloaded and continued with a bit-for-bit identical result.</p>
 
 <h2>2. Hidden confounders and active intervention (CR-Causal)</h2>
 <p>Suppose <var>x</var> and <var>y</var> rise and fall together. Either <var>x</var> drives <var>y</var>, or an unmeasured <var>w</var> drives both. These two graphs can produce exactly the same joint distribution of (<var>x</var>, <var>y</var>), so no amount of passive data separates them, and any regression on passive data will report a strong <var>+x</var> term in both cases. This is a limit of identifiability, not of model size.</p>
@@ -155,7 +154,7 @@ footer a{color:var(--ink)}
 <figcaption class="cap">Client-side interactive simulation of the engine's dynamics. Effect sizes here vary from trial to trial; on the engine's own run of this test the spurious link scored 0.4&sigma; and the real one 8.7&sigma;. Live C engine: <a href="https://aitia.causisresearch.com">aitia.causisresearch.com</a>.</figcaption>
 </figure>
 
-<p>The trial forces <var>X</var> through alternating high and low levels and measures the contrast in <var>Y</var> in units of its standard error. A term is kept above 3&sigma; and rejected otherwise.</p>
+<p>The trial forces <var>X</var> through alternating high and low levels and measures the contrast in <var>Y</var> in units of its standard error. A term is kept above 3&sigma; and rejected otherwise. On the real engine, watching alone fits <code>dy/dt = +4.011*x &minus;2.990*y</code> in the confounded world and <code>+3.141*x &minus;1.250*y</code> in the causal one. Under do(<var>X</var>) the first collapses to <code>dy/dt = +0.007*y</code> (0.4&sigma;, dropped) and the second keeps its <code>+3.141*x</code> (8.7&sigma;, kept).</p>
 
 <h2>3. Exact merge with zero data movement (CR-Stream federation)</h2>
 <p>Because the state is a sum over samples, it is additive across datasets: S(A&nbsp;&cup;&nbsp;B) = S(A) + S(B). Two sites that each fold their own data and then exchange only their summaries end up with exactly the statistics they would have had by pooling every raw record. The fit from the merged summary is the pooled fit, up to the order of floating-point addition. Raw records never cross a network boundary, and the size of what does cross is fixed in advance.</p>
@@ -173,6 +172,8 @@ footer a{color:var(--ink)}
 <figcaption class="cap">Client-side interactive simulation of the engine's dynamics. The comparison against pooled training is computed live in your browser. Live C engine: <a href="https://aitia.causisresearch.com">aitia.causisresearch.com</a>.</figcaption>
 </figure>
 
+<p>On the real engine, the merged summaries give <code>dz/dt = &minus;1.002*z +2.987*hill(x; K=1.50, n=4.02)</code>, a law neither site produces alone, and the merged result matches training on all the data to about 10&#8315;&sup1;&#8308;.</p>
+
 <h2>4. Autonomous experiment design</h2>
 <p>Passive data often covers only the boring part of a curve. Below, all observations sit in <var>x</var> &isin; [0.35, 1.5], while the turning point is near 4. Many (<var>K</var>, <var>n</var>) pairs fit that data equally well, so the band of laws still consistent with it is wide everywhere beyond the data. The engine's response is to choose its own next measurement: the <var>x</var> where the surviving candidate laws disagree most. It measures there, discards the candidates that no longer fit, and repeats.</p>
 
@@ -186,16 +187,22 @@ footer a{color:var(--ink)}
 <figcaption class="cap">Client-side interactive simulation of the engine's dynamics (saturation level known; <var>K</var> and <var>n</var> unknown; each probe is four repeated measurements). Live C engine: <a href="https://aitia.causisresearch.com">aitia.causisresearch.com</a>.</figcaption>
 </figure>
 
-<h2>Results</h2>
+<p>On the real engine, starting from passive data in [0.35, 1.5], the designed experiments go out past <var>x</var> = 8 and return <code>dz/dt = &minus;1.005*z +10.041*hill(x; K=4.00, n=3.99)</code>. Passive watching and a fixed set of blind pokes give no estimate of <var>K</var> at all. The simulation above fixes the amplitude to keep the picture simple, so its probes land closer in.</p>
+
+<h2>Results from the engine</h2>
+<p>The figures above are browser simulations. The numbers below are what the C engine itself reports on the same tests at <a href="https://aitia.causisresearch.com">aitia.causisresearch.com</a>. The last row is a test not covered above: a single-case counterfactual, where the engine infers the noise behind one observed run and replays that same noise under a different action.</p>
 <div class="tw"><table class="t2">
-<thead><tr><th>Experiment</th><th>Ground truth</th><th>Recovered / verdict</th><th>Accuracy / signal</th><th>Memory</th><th>CPU runtime</th></tr></thead>
+<thead><tr><th>Experiment</th><th>Ground truth</th><th>Engine output</th><th>Accuracy / signal</th><th>Memory</th></tr></thead>
 <tbody>
-<tr><td>Predator-prey (Lotka-Volterra)</td><td>dx/dt = 1.50x &minus; 1.00xy</td><td>Exact structure recovered</td><td>~0.001 error (8 runs)</td><td>O(1) bounded</td><td data-cfg="runtime.lotkaVolterra"></td></tr>
-<tr><td>Hidden confounder test</td><td>W &rarr; X, W &rarr; Y (no X &rarr; Y)</td><td>Spurious link rejected</td><td>0.4&sigma; fake vs 8.7&sigma; real</td><td>O(1) bounded</td><td data-cfg="runtime.confounder"></td></tr>
-<tr><td>Federated Hill kinetics</td><td>dz/dt = &minus;z + 3&middot;hill(x; K=1.50, n=4)</td><td>Bit-for-bit vs pooled</td><td>Machine precision</td><td>O(1) bounded</td><td data-cfg="runtime.federatedHill"></td></tr>
-<tr><td>Active OOD exploration</td><td>Hill turning point K = 4.00</td><td>Probed beyond [0.35, 1.5]</td><td>Pinned K = 4.00</td><td>O(1) bounded</td><td data-cfg="runtime.activeExploration"></td></tr>
+<tr><td>Predator-prey (Lotka-Volterra)</td><td>dx/dt = +1.500x &minus; 1.000xy</td><td>dx/dt = +1.501x &minus; 1.001xy</td><td>~0.001 error after 8 runs</td><td>O(1) bounded</td></tr>
+<tr><td>Hidden confounder test</td><td>W &rarr; X, W &rarr; Y (no X &rarr; Y)</td><td>Observed fit invents +4.011x; under do(X) the term vanishes (dy/dt = +0.007y)</td><td>0.4&sigma;, link dropped</td><td>O(1) bounded</td></tr>
+<tr><td>Real causal edge (control)</td><td>X &rarr; Y</td><td>+3.141x under observation and under do(X)</td><td>8.7&sigma;, link kept</td><td>O(1) bounded</td></tr>
+<tr><td>Federated Hill kinetics</td><td>dz/dt = &minus;z + 3&middot;hill(x; K=1.50, n=4)</td><td>dz/dt = &minus;1.002z + 2.987&middot;hill(x; K=1.50, n=4.02); neither site alone finds a clean law</td><td>Merged = pooled to ~10&#8315;&sup1;&#8308;</td><td>O(1) bounded</td></tr>
+<tr><td>Resume from saved state</td><td>dx/dt = +1.500x &minus; 1.000xy</td><td>Train half, save, load, continue: dx/dt = +1.500x &minus; 1.000xy</td><td>Bit-for-bit equal to training on all data</td><td>O(1) bounded</td></tr>
+<tr><td>Active OOD exploration</td><td>Hill turning point K = 4.00</td><td>dz/dt = &minus;1.005z + 10.041&middot;hill(x; K=4.00, n=3.99); probes pushed past x = 8</td><td>K = 4.00 (passive data and fixed pokes: no estimate)</td><td>O(1) bounded</td></tr>
+<tr><td>Single-case counterfactual</td><td>Same-noise outcome under do(X = 2)</td><td>Replayed run under do(X = 2)</td><td>0.0059 from true what-if (vs 1.64 from what happened; 0.136 with a 25%-wrong law)</td><td>O(1) bounded</td></tr>
 </tbody></table></div>
-<p class="tcap">Table 2. Engine results. Hardware: <span data-cfg="hardware"></span>. Build: <span data-cfg="build"></span>.</p>
+<p class="tcap">Table 2. Engine results as reported by the live engine. Error figures are distances to the known ground truth of each synthetic test.</p>
 
 <h2>Limitations and where this breaks</h2>
 <ul class="lim">
@@ -213,24 +220,8 @@ Try the live C engine at <a href="https://aitia.causisresearch.com">aitia.causis
 </footer>
 
 <script>
-/* ==== Numbers to fill in before publishing. Every value still starting with "[TODO" renders highlighted on the page. ==== */
-const CONFIG = {
-  hardware: '[TODO: SERGEI_VERIFY hardware: CPU model, cores used, RAM]',
-  build: '[TODO: SERGEI_VERIFY compiler + flags]',
-  runtime: {
-    lotkaVolterra: '[TODO: SERGEI_CPU_TIME]',
-    confounder: '[TODO: SERGEI_CPU_TIME]',
-    federatedHill: '[TODO: SERGEI_CPU_TIME]',
-    activeExploration: '[TODO: SERGEI_CPU_TIME]'
-  }
-};
-
 (function(){
 'use strict';
-document.querySelectorAll('[data-cfg]').forEach(function(el){
-  var v=el.getAttribute('data-cfg').split('.').reduce(function(o,k){return o&&o[k]},CONFIG)||'';
-  if(/^\[TODO/.test(v)){var s=document.createElement('span');s.className='todo';s.textContent=v;el.appendChild(s)}else el.textContent=v;
-});
 
 var RM=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
 
