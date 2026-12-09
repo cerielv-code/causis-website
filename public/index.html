@@ -24,10 +24,10 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&amp;family=Geist:wght@400;500&amp;family=DM+Sans:opsz,wght@9..40,300..700&amp;display=swap">
 <style>
-html{scroll-behavior:smooth}body{margin:0;background:#f6f4ef;-webkit-font-smoothing:antialiased}
+html{scroll-behavior:smooth}body{margin:0;background:#0a0a0c;-webkit-font-smoothing:antialiased}
 a{color:#8a192e}a:hover{color:#8b1a2b}
-.cr-sec{position:relative;border-top:1px solid #d8d1c5}
-.cr-sec::before,.cr-sec::after{content:"";position:absolute;z-index:3;top:-6px;width:11px;height:11px;background:linear-gradient(#8a192e,#8a192e) center/1px 100% no-repeat,linear-gradient(#8a192e,#8a192e) center/100% 1px no-repeat}
+.cr-sec{position:relative;border-top:1px solid rgba(255,255,255,0.1);padding-left:max(40px,calc((100% - 1200px) / 2))!important;padding-right:max(40px,calc((100% - 1200px) / 2))!important}
+.cr-sec::before,.cr-sec::after{display:none;content:"";position:absolute;z-index:3;top:-6px;width:11px;height:11px;background:linear-gradient(#8a192e,#8a192e) center/1px 100% no-repeat,linear-gradient(#8a192e,#8a192e) center/100% 1px no-repeat}
 .cr-sec::before{left:-6px}.cr-sec::after{right:-6px}
 .cr-navlink{color:#faf8f4;text-decoration:none}.cr-navlink:hover{color:#e7a1ad}
 .cr-ghostL:hover{background:rgba(250,248,244,.12)}
@@ -57,6 +57,8 @@ a{color:#8a192e}a:hover{color:#8b1a2b}
 .cr-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
 @media (max-width:900px){.cr-m2{grid-template-columns:1fr!important;gap:32px}.cr-stats{grid-template-columns:repeat(2,minmax(0,1fr))!important}}
 @media (max-width:560px){.cr-mtabs label{padding:12px 10px;font-size:11px}.cr-stats{grid-template-columns:1fr!important}.cr-foot{flex-direction:column;align-items:flex-start!important}}
+.cr-pill{transition:background .2s ease}.cr-pill:hover{background:rgba(255,255,255,0.08)}.cr-pill:focus-visible{outline:2px solid #ffffff;outline-offset:-2px}
+@media (max-width:720px){.cr-pill{border-right:0!important;border-top:1px solid rgba(255,255,255,0.15)}}
 @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}.rv,.cr-fk,.cr-node{animation:none!important}}
 .cr-modal{position:fixed;inset:0;z-index:100;background:rgba(17,18,20,.72);display:flex;align-items:flex-start;justify-content:center;padding:6vh 16px 24px;overflow-y:auto}.cr-modal[hidden]{display:none}
 .cr-dialog{width:100%;max-width:640px;background:#111214;color:#f6f4ef;border:1px solid rgba(246,244,239,.25);outline:none;font-family:'DM Sans',system-ui,sans-serif}
@@ -101,12 +103,13 @@ body.cr-lock{overflow:hidden}html,body{overflow-x:clip}
   <div style="max-width: 1280px; margin: 0 auto; border-left: 1px solid rgba(255,255,255,0.18); border-right: 1px solid rgba(255,255,255,0.18); box-sizing: border-box; display: flex; flex-direction: column">
     <div style="padding: 64px 40px 56px; display: flex; flex-wrap: wrap; gap: 32px; align-items: center">
       <div style="flex: 1.25 1 440px; min-width: 0; display: flex; flex-direction: column; gap: 28px; position: relative; z-index: 2">
-        <h1 style="margin: 0; font-size: clamp(36px, 3.9vw, 56px); text-wrap: balance; line-height: 1.04; font-weight: 500; letter-spacing: -0.03em; color: #ffffff">Causal forecasting, deterministic verification, and O(1) memory on ordinary CPUs.</h1>
-        <p style="margin: 0; font-size: 18px; line-height: 1.55; max-width: 500px; color: #ffffff">Bare-metal C engines that run beside your LLMs with zero GPUs, live do(x) counterfactuals, and auditable proofs.</p>
+        <h1 style="margin: 0; font-size: clamp(36px, 3.9vw, 56px); text-wrap: balance; line-height: 1.04; font-weight: 500; letter-spacing: -0.03em; color: #ffffff">Forecast outcomes, verify truth, and track live systems.</h1>
+        <p style="margin: 0; font-size: 18px; line-height: 1.55; max-width: 560px; color: #ffffff">Auditable causal models running on ordinary CPUs. Zero GPUs, zero black-box guesses. Run live &ldquo;what-if&rdquo; forecasts, catch silent model failures, and merge private data streams in real time.</p>
         <div style="display: flex; flex-wrap: wrap; gap: 10px">
           <a class="cr-solid" href="https://quantum.causisresearch.com/" target="_blank" rel="noopener noreferrer" style="background: #ffffff; color: #8b1a2b; text-decoration: none; font-size: 15px; font-weight: 500; padding: 13px 20px; border-radius: 4px">Launch Live Forecast →</a>
           <button class="cr-ghostL" type="button" data-open="access" style="border: 1px solid #ffffff; color: #ffffff; text-decoration: none; font-size: 15px; font-weight: 500; padding: 12px 20px; border-radius: 4px; background: transparent; font-family: inherit; cursor: pointer">Request Access</button>
         </div>
+        <div style="font-family: 'DM Mono', ui-monospace, monospace; font-size: 12px; letter-spacing: 0.02em; color: rgba(255,255,255,0.72); margin-top: -12px">Bare-metal C &nbsp;·&nbsp; 0 GPUs &nbsp;·&nbsp; &lt;1ms CPU &nbsp;·&nbsp; Private VPC</div>
       </div>
       <figure style="flex: 1.25 1 520px; min-width: 0; margin: 0; position: relative; height: 560px">
         <canvas id="heroCanvas" role="img" aria-label="Scattered noisy particles converge onto a rotating Lorenz attractor drawn in halftone pixels, while state size stays constant" style="position: absolute; inset: 0; width: 100%; height: 100%; display: block; cursor: crosshair"></canvas>
@@ -122,18 +125,22 @@ body.cr-lock{overflow:hidden}html,body{overflow-x:clip}
         </div>
       </figure>
     </div>
-    <div style="display: flex; flex-wrap: wrap; border-top: 1px solid rgba(255,255,255,0.18); font-family: 'DM Mono', ui-monospace, monospace; font-size: 12px; color: #ffffff">
-      <div style="flex: 1 1 200px; padding: 18px 16px; text-align: center; border-right: 1px solid rgba(255,255,255,0.18)">0 GPUs</div>
-      <div style="flex: 1 1 200px; padding: 18px 16px; text-align: center; border-right: 1px solid rgba(255,255,255,0.18)">&lt;1ms CPU</div>
-      <div style="flex: 1 1 200px; padding: 18px 16px; text-align: center; border-right: 1px solid rgba(255,255,255,0.18)">O(1) State</div>
-      <div style="flex: 1 1 200px; padding: 18px 16px; text-align: center">VPC / Zero Data Retention</div>
-    </div>
+    <nav aria-label="The three models" style="display: flex; flex-wrap: wrap; border-top: 1px solid rgba(255,255,255,0.15)">
+      <a class="cr-pill" href="#models" data-tab="mt1" style="flex: 1 1 280px; min-width: 0; border-right: 1px solid rgba(255,255,255,0.15); padding: 22px 28px 24px; color: #ffffff; text-decoration: none; display: flex; flex-direction: column; gap: 6px"><span style="display: flex; justify-content: space-between; gap: 12px; font-size: 16px; font-weight: 500"><span>Forecast</span><span aria-hidden="true" style="font-family: 'DM Mono', ui-monospace, monospace; font-size: 13px; color: rgba(255,255,255,0.6)">01 ↓</span></span><span style="font-size: 14px; line-height: 1.5; color: rgba(255,255,255,0.75)">Turn live data into auditable predictions and &ldquo;what-if&rdquo; simulations.</span></a>
+      <a class="cr-pill" href="#models" data-tab="mt2" style="flex: 1 1 280px; min-width: 0; border-right: 1px solid rgba(255,255,255,0.15); padding: 22px 28px 24px; color: #ffffff; text-decoration: none; display: flex; flex-direction: column; gap: 6px"><span style="display: flex; justify-content: space-between; gap: 12px; font-size: 16px; font-weight: 500"><span>Check</span><span aria-hidden="true" style="font-family: 'DM Mono', ui-monospace, monospace; font-size: 13px; color: rgba(255,255,255,0.6)">02 ↓</span></span><span style="font-size: 14px; line-height: 1.5; color: rgba(255,255,255,0.75)">Verify outputs and catch silent AI model downgrades in under 1ms.</span></a>
+      <a class="cr-pill" href="#models" data-tab="mt3" style="flex: 1 1 280px; min-width: 0; padding: 22px 28px 24px; color: #ffffff; text-decoration: none; display: flex; flex-direction: column; gap: 6px"><span style="display: flex; justify-content: space-between; gap: 12px; font-size: 16px; font-weight: 500"><span>Memory</span><span aria-hidden="true" style="font-family: 'DM Mono', ui-monospace, monospace; font-size: 13px; color: rgba(255,255,255,0.6)">03 ↓</span></span><span style="font-size: 14px; line-height: 1.5; color: rgba(255,255,255,0.75)">Keep constant-size state across teams without moving raw data.</span></a>
+    </nav>
   </div>
 </section>
 
-<main style="max-width: 1280px; margin: 0 auto; border-left: 1px solid #dcd8ce; border-right: 1px solid #dcd8ce; box-sizing: border-box">
+<main style="display: block; width: 100%">
 
-<section id="models" class="cr-sec" style="background: #111214; color: #f6f4ef; padding: 88px 40px; display: flex; flex-direction: column; gap: 32px; scroll-margin-top: 64px">
+<section id="models" class="cr-sec" style="background: #0c0c0e; color: #f6f4ef; padding: 96px 40px; display: flex; flex-direction: column; gap: 32px; scroll-margin-top: 64px">
+<div class="rv" style="display: flex; flex-direction: column; gap: 14px; max-width: 760px; margin-bottom: 8px">
+<span style="font-family: 'DM Mono', ui-monospace, monospace; font-size: 11px; letter-spacing: 0.08em; color: #d1384b">THE CAUSIS SUITE</span>
+<h2 style="margin: 0; font-size: clamp(32px, 3.6vw, 52px); line-height: 1.02; font-weight: 500; letter-spacing: -0.03em; color: #f6f4ef; text-wrap: balance">See what happened, why it happened, and what happens next.</h2>
+<p style="margin: 0; font-size: 17px; line-height: 1.55; color: rgba(246,244,239,0.72)">Three bare-metal C models that run alongside your LLMs and data pipelines, without GPU clusters or black-box scores.</p>
+</div>
 <div class="rv">
 <input type="radio" class="cr-mt" name="mtab" id="mt1" checked>
 <input type="radio" class="cr-mt" name="mtab" id="mt2">
@@ -147,9 +154,9 @@ body.cr-lock{overflow:hidden}html,body{overflow-x:clip}
 <div class="cr-mp cr-m2 cr-p1">
 <div style="display: flex; flex-direction: column; gap: 22px; min-width: 0">
 <span style="font-family: 'DM Mono', ui-monospace, monospace; font-size: 11px; letter-spacing: 0.08em; color: #d1384b">FORECAST · LIVE STRUCTURAL CAUSAL ENGINE</span>
-<h2 style="margin: 0; font-size: clamp(32px, 3.6vw, 52px); line-height: 1; font-weight: 500; letter-spacing: -0.03em; color: #f6f4ef; text-wrap: balance">Inspectable forecasts. Live do(x) stress-testing.</h2>
-<p style="margin: 0; font-size: 16px; line-height: 1.55; color: rgba(246,244,239,0.75); max-width: 44ch">Compiles live structured streams into explicit causal models running 20,000+ draws on CPU.</p>
-<ul class="cr-ul"><li>Live structured feeds → continuously updated probability distributions</li><li>Interactive do(x) shocks &amp; exact causal attribution</li><li>Zero-lookahead historical replay for Finance, Risk &amp; Strategy</li></ul>
+<h2 style="margin: 0; font-size: clamp(32px, 3.6vw, 52px); line-height: 1; font-weight: 500; letter-spacing: -0.03em; color: #f6f4ef; text-wrap: balance">Live forecasts you can actually inspect and stress-test.</h2>
+<p style="margin: 0; font-size: 16px; line-height: 1.55; color: rgba(246,244,239,0.75); max-width: 44ch">Feed live news, filings, or market data into an explicit causal model. See which event moved the odds and drag &ldquo;what-if&rdquo; sliders in real time.</p>
+<ul class="cr-ul"><li>Auto-updates probability forecasts as new real-world events land</li><li>Test shocks (supply bans, policy shifts, breakthroughs) live on CPU</li><li>Replay historical accuracy month-by-month with zero hindsight bias</li></ul>
 <div><a class="cr-solid" href="https://quantum.causisresearch.com/" target="_blank" rel="noopener noreferrer" style="display: inline-block; background: #8b1a2b; color: #ffffff; text-decoration: none; font-size: 15px; font-weight: 500; padding: 13px 20px; border-radius: 4px">Launch Quantum Forecast ↗</a></div>
 </div>
 <div style="border: 1px solid rgba(246,244,239,0.3); background: #0b0c0e">
@@ -168,9 +175,9 @@ body.cr-lock{overflow:hidden}html,body{overflow-x:clip}
 <div class="cr-mp cr-m2 cr-p2">
 <div style="display: flex; flex-direction: column; gap: 22px; min-width: 0">
 <span style="font-family: 'DM Mono', ui-monospace, monospace; font-size: 11px; letter-spacing: 0.08em; color: #d1384b">CHECK · DETERMINISTIC VERIFICATION &amp; DRIFT GUARD</span>
-<h2 style="margin: 0; font-size: clamp(32px, 3.6vw, 52px); line-height: 1; font-weight: 500; letter-spacing: -0.03em; color: #f6f4ef; text-wrap: balance">A verdict with its proof. Not a 0.84 guess.</h2>
-<p style="margin: 0; font-size: 16px; line-height: 1.55; color: rgba(246,244,239,0.75); max-width: 44ch">Sub-millisecond CPU verification and silent model-downgrade detection over structured telemetry.</p>
-<ul class="cr-ul"><li>Strict verified | contradicted | unknown verdicts with proof trace</li><li>Catches silent upstream LLM downgrades &amp; calibration drift live</li><li>Blocks multi-step agent failures with zero GPU overhead</li></ul>
+<h2 style="margin: 0; font-size: clamp(32px, 3.6vw, 52px); line-height: 1; font-weight: 500; letter-spacing: -0.03em; color: #f6f4ef; text-wrap: balance">A clear verdict with its proof, not an uncalibrated guess.</h2>
+<p style="margin: 0; font-size: 16px; line-height: 1.55; color: rgba(246,244,239,0.75); max-width: 44ch">Verify claims against causal rules and catch silent LLM downgrades or quantization drift before customers notice.</p>
+<ul class="cr-ul"><li>Returns verified, contradicted, or unknown with an explicit audit trail</li><li>Detects silent upstream model drift and provider swaps in &lt;1ms</li><li>Runs locally on CPU and eliminates expensive LLM-as-a-judge checks</li></ul>
 <div><a class="cr-solid" href="https://aitia.causisresearch.com/" target="_blank" rel="noopener noreferrer" style="display: inline-block; background: #8b1a2b; color: #ffffff; text-decoration: none; font-size: 15px; font-weight: 500; padding: 13px 20px; border-radius: 4px">Launch Aitia Live ↗</a></div>
 </div>
 <div style="border: 1px solid rgba(246,244,239,0.3); background: #0b0c0e">
@@ -206,9 +213,9 @@ body.cr-lock{overflow:hidden}html,body{overflow-x:clip}
 <div class="cr-mp cr-m2 cr-p3">
 <div style="display: flex; flex-direction: column; gap: 22px; min-width: 0">
 <span style="font-family: 'DM Mono', ui-monospace, monospace; font-size: 11px; letter-spacing: 0.08em; color: #d1384b">MEMORY · FLAT O(1) STATE &amp; EXACT MERGE</span>
-<h2 style="margin: 0; font-size: clamp(32px, 3.6vw, 52px); line-height: 1; font-weight: 500; letter-spacing: -0.03em; color: #f6f4ef; text-wrap: balance">Constant memory. Zero raw data movement.</h2>
-<p style="margin: 0; font-size: 16px; line-height: 1.55; color: rgba(246,244,239,0.75); max-width: 44ch">Fixed-size algebraic state that updates online on CPU and merges across sites to machine precision.</p>
-<ul class="cr-ul"><li>O(1) bounded RAM, zero context replay or catastrophic forgetting</li><li>Exact associative merge: S(A ∪ B) = S(A) ⊕ S(B)</li><li>Multi-site private pooling with 0 raw bytes moved</li></ul>
+<h2 style="margin: 0; font-size: clamp(32px, 3.6vw, 52px); line-height: 1; font-weight: 500; letter-spacing: -0.03em; color: #f6f4ef; text-wrap: balance">Infinite streams. Fixed memory. Zero raw data moved.</h2>
+<p style="margin: 0; font-size: 16px; line-height: 1.55; color: rgba(246,244,239,0.75); max-width: 44ch">Compress continuous data into a fixed-size model on local CPUs and combine knowledge across offices or regions privately.</p>
+<ul class="cr-ul"><li>Memory stays flat no matter how long the data stream runs</li><li>Merge private models across sites with exact mathematical accuracy</li><li>Zero raw customer logs centralized or replayed into LLM context</li></ul>
 <div><a class="cr-solid" href="https://merge.causisresearch.com/" target="_blank" rel="noopener noreferrer" style="display: inline-block; background: #8b1a2b; color: #ffffff; text-decoration: none; font-size: 15px; font-weight: 500; padding: 13px 20px; border-radius: 4px">Launch Collective Merge ↗</a></div>
 </div>
 <div style="border: 1px solid rgba(246,244,239,0.3); background: #ffffff">
@@ -230,52 +237,52 @@ assert global_state.size_bytes == state_eu.size_bytes</pre>
 </div>
 </section>
 
-<section id="benchmarks" class="cr-sec" style="background: #f6f4ef; color: #111214; padding: 88px 40px; display: flex; flex-direction: column; gap: 32px; scroll-margin-top: 64px">
-<span class="rv" style="font-family: 'DM Mono', ui-monospace, monospace; font-size: 11px; letter-spacing: 0.08em; color: #8b1a2b">BENCHMARKS</span>
+<section id="benchmarks" class="cr-sec" style="background: #121216; color: #f6f4ef; padding: 88px 40px; display: flex; flex-direction: column; gap: 32px; scroll-margin-top: 64px">
+<span class="rv" style="font-family: 'DM Mono', ui-monospace, monospace; font-size: 11px; letter-spacing: 0.08em; color: #d1384b">BENCHMARKS</span>
 <div class="rv cr-stats">
-<div style="border: 1px solid #111214; background: #ffffff; display: flex; flex-direction: column">
-<div style="background: #111214; color: #ffffff; padding: 8px 12px; font-family: 'DM Mono', ui-monospace, monospace; font-size: 11px">PHYSICS</div>
+<div style="border: 1px solid rgba(246,244,239,0.16); background: #0c0c0e; display: flex; flex-direction: column">
+<div style="background: rgba(246,244,239,0.06); color: rgba(246,244,239,0.8); border-bottom: 1px solid rgba(246,244,239,0.12); padding: 8px 12px; font-family: 'DM Mono', ui-monospace, monospace; font-size: 11px">PHYSICS</div>
 <div style="padding: 22px 18px 20px; display: flex; flex-direction: column; gap: 10px">
-<div style="font-size: 56px; line-height: 1; font-weight: 400; letter-spacing: -0.045em; color: #111214">48<span style="color: #8b1a2b">x</span></div>
-<span style="font-family: 'DM Mono', ui-monospace, monospace; font-size: 11px; color: #8b1a2b">vs. baseline</span>
-<span style="font-size: 14px; line-height: 1.45; color: #111214">Counterfactual accuracy on physics systems</span>
+<div style="font-size: 56px; line-height: 1; font-weight: 400; letter-spacing: -0.045em; color: #f6f4ef">48<span style="color: #d1384b">x</span></div>
+<span style="font-family: 'DM Mono', ui-monospace, monospace; font-size: 11px; color: #e7a1ad">vs. baseline</span>
+<span style="font-size: 14px; line-height: 1.45; color: rgba(246,244,239,0.75)">Counterfactual accuracy on physics systems</span>
 </div></div>
-<div style="border: 1px solid #111214; background: #ffffff; display: flex; flex-direction: column">
-<div style="background: #111214; color: #ffffff; padding: 8px 12px; font-family: 'DM Mono', ui-monospace, monospace; font-size: 11px">GENE NETWORKS</div>
+<div style="border: 1px solid rgba(246,244,239,0.16); background: #0c0c0e; display: flex; flex-direction: column">
+<div style="background: rgba(246,244,239,0.06); color: rgba(246,244,239,0.8); border-bottom: 1px solid rgba(246,244,239,0.12); padding: 8px 12px; font-family: 'DM Mono', ui-monospace, monospace; font-size: 11px">GENE NETWORKS</div>
 <div style="padding: 22px 18px 20px; display: flex; flex-direction: column; gap: 10px">
-<div style="font-size: 56px; line-height: 1; font-weight: 400; letter-spacing: -0.045em; color: #111214">1,105<span style="color: #8b1a2b">x</span></div>
-<span style="font-family: 'DM Mono', ui-monospace, monospace; font-size: 11px; color: #8b1a2b">vs. baseline</span>
-<span style="font-size: 14px; line-height: 1.45; color: #111214">Counterfactual accuracy on gene networks</span>
+<div style="font-size: 56px; line-height: 1; font-weight: 400; letter-spacing: -0.045em; color: #f6f4ef">1,105<span style="color: #d1384b">x</span></div>
+<span style="font-family: 'DM Mono', ui-monospace, monospace; font-size: 11px; color: #e7a1ad">vs. baseline</span>
+<span style="font-size: 14px; line-height: 1.45; color: rgba(246,244,239,0.75)">Counterfactual accuracy on gene networks</span>
 </div></div>
-<div style="border: 1px solid #111214; background: #ffffff; display: flex; flex-direction: column">
-<div style="background: #111214; color: #ffffff; padding: 8px 12px; font-family: 'DM Mono', ui-monospace, monospace; font-size: 11px">FORECAST</div>
+<div style="border: 1px solid rgba(246,244,239,0.16); background: #0c0c0e; display: flex; flex-direction: column">
+<div style="background: rgba(246,244,239,0.06); color: rgba(246,244,239,0.8); border-bottom: 1px solid rgba(246,244,239,0.12); padding: 8px 12px; font-family: 'DM Mono', ui-monospace, monospace; font-size: 11px">FORECAST</div>
 <div style="padding: 22px 18px 20px; display: flex; flex-direction: column; gap: 10px">
-<div style="font-size: 56px; line-height: 1; font-weight: 400; letter-spacing: -0.045em; color: #111214">20,000<span style="color: #8b1a2b">+</span></div>
-<span style="font-family: 'DM Mono', ui-monospace, monospace; font-size: 11px; color: #8b1a2b">draws</span>
-<span style="font-size: 14px; line-height: 1.45; color: #111214">Live causal draws on ordinary CPU</span>
+<div style="font-size: 56px; line-height: 1; font-weight: 400; letter-spacing: -0.045em; color: #f6f4ef">20,000<span style="color: #d1384b">+</span></div>
+<span style="font-family: 'DM Mono', ui-monospace, monospace; font-size: 11px; color: #e7a1ad">draws</span>
+<span style="font-size: 14px; line-height: 1.45; color: rgba(246,244,239,0.75)">Live causal draws on ordinary CPU</span>
 </div></div>
-<div style="border: 1px solid #111214; background: #ffffff; display: flex; flex-direction: column">
-<div style="background: #111214; color: #ffffff; padding: 8px 12px; font-family: 'DM Mono', ui-monospace, monospace; font-size: 11px">HARDWARE</div>
+<div style="border: 1px solid rgba(246,244,239,0.16); background: #0c0c0e; display: flex; flex-direction: column">
+<div style="background: rgba(246,244,239,0.06); color: rgba(246,244,239,0.8); border-bottom: 1px solid rgba(246,244,239,0.12); padding: 8px 12px; font-family: 'DM Mono', ui-monospace, monospace; font-size: 11px">HARDWARE</div>
 <div style="padding: 22px 18px 20px; display: flex; flex-direction: column; gap: 10px">
-<div style="font-size: 56px; line-height: 1; font-weight: 400; letter-spacing: -0.045em; color: #111214">0<span style="color: #8b1a2b"> GPUs</span></div>
-<span style="font-family: 'DM Mono', ui-monospace, monospace; font-size: 11px; color: #8b1a2b">&lt;1ms inline · O(1) RAM</span>
-<span style="font-size: 14px; line-height: 1.45; color: #111214">Inline execution with bounded RAM</span>
+<div style="font-size: 56px; line-height: 1; font-weight: 400; letter-spacing: -0.045em; color: #f6f4ef">0<span style="color: #d1384b"> GPUs</span></div>
+<span style="font-family: 'DM Mono', ui-monospace, monospace; font-size: 11px; color: #e7a1ad">&lt;1ms inline · O(1) RAM</span>
+<span style="font-size: 14px; line-height: 1.45; color: rgba(246,244,239,0.75)">Inline execution with bounded RAM</span>
 </div></div>
 </div>
-<p class="rv" style="margin: -8px 0 0; font-family: 'DM Mono', ui-monospace, monospace; font-size: 11px; color: #4a4d52">Answer-blind benchmarks across 11 domains / 250+ experiments.</p>
+<p class="rv" style="margin: -8px 0 0; font-family: 'DM Mono', ui-monospace, monospace; font-size: 11px; color: rgba(246,244,239,0.55)">Answer-blind benchmarks across 11 domains / 250+ experiments.</p>
 </section>
 
-<section id="compare" class="cr-sec" style="background: #f6f4ef; color: #111214; padding: 0 40px 88px; display: flex; flex-direction: column; gap: 20px; scroll-margin-top: 64px; border-top: 0">
-<span class="rv" style="font-family: 'DM Mono', ui-monospace, monospace; font-size: 11px; letter-spacing: 0.08em; color: #8b1a2b">HOW CAUSIS COMPARES</span>
-<div id="comparison" class="rv" style="overflow-x: auto; border: 1px solid #111214; background: #ffffff">
-<table style="width: 100%; min-width: 720px; border-collapse: collapse; font-family: 'DM Mono', ui-monospace, monospace; font-size: 13px; color: #111214">
-<thead><tr style="background: #111214; color: #ffffff"><th scope="col" style="text-align: left; padding: 10px 16px 12px; font-weight: 500; font-size: 11px"></th><th scope="col" style="text-align: left; padding: 10px 16px 12px; font-weight: 500; font-size: 11px">LLM Judge / RAG</th><th scope="col" style="text-align: left; padding: 10px 16px 12px; font-weight: 500; font-size: 11px">Symbolic Regression</th><th scope="col" style="text-align: left; padding: 10px 16px 12px; font-weight: 500; font-size: 11px; border-top: 2px solid #8b1a2b">Causis</th></tr></thead>
-<tbody><tr><th scope="row" style="text-align: left; padding: 12px 16px; border-top: 1px solid #dcd8ce; font-weight: 500; vertical-align: top">Hardware</th><td style="padding: 12px 16px; border-top: 1px solid #dcd8ce; vertical-align: top">GPU clusters</td><td style="padding: 12px 16px; border-top: 1px solid #dcd8ce; vertical-align: top">CPU / GPU batch</td><td style="padding: 12px 16px; border-top: 1px solid #dcd8ce; vertical-align: top; color: #8b1a2b; font-weight: 500; background: rgba(139,26,43,0.04)">Ordinary CPU, inline</td></tr><tr><th scope="row" style="text-align: left; padding: 12px 16px; border-top: 1px solid #dcd8ce; font-weight: 500; vertical-align: top">Output</th><td style="padding: 12px 16px; border-top: 1px solid #dcd8ce; vertical-align: top">Probabilistic score</td><td style="padding: 12px 16px; border-top: 1px solid #dcd8ce; vertical-align: top">Observational fit only</td><td style="padding: 12px 16px; border-top: 1px solid #dcd8ce; vertical-align: top; color: #8b1a2b; font-weight: 500; background: rgba(139,26,43,0.04)">Verdict + proof trace</td></tr><tr><th scope="row" style="text-align: left; padding: 12px 16px; border-top: 1px solid #dcd8ce; font-weight: 500; vertical-align: top">Forecasts</th><td style="padding: 12px 16px; border-top: 1px solid #dcd8ce; vertical-align: top">Uncalibrated text guesses</td><td style="padding: 12px 16px; border-top: 1px solid #dcd8ce; vertical-align: top">Point fits, no do(x)</td><td style="padding: 12px 16px; border-top: 1px solid #dcd8ce; vertical-align: top; color: #8b1a2b; font-weight: 500; background: rgba(139,26,43,0.04)">Live do(x) distributions</td></tr><tr><th scope="row" style="text-align: left; padding: 12px 16px; border-top: 1px solid #dcd8ce; font-weight: 500; vertical-align: top">Memory</th><td style="padding: 12px 16px; border-top: 1px solid #dcd8ce; vertical-align: top">Grows with history</td><td style="padding: 12px 16px; border-top: 1px solid #dcd8ce; vertical-align: top">Full batch in RAM</td><td style="padding: 12px 16px; border-top: 1px solid #dcd8ce; vertical-align: top; color: #8b1a2b; font-weight: 500; background: rgba(139,26,43,0.04)">Bounded O(1)</td></tr><tr><th scope="row" style="text-align: left; padding: 12px 16px; border-top: 1px solid #dcd8ce; font-weight: 500; vertical-align: top">Confounders</th><td style="padding: 12px 16px; border-top: 1px solid #dcd8ce; vertical-align: top">Fooled by correlation</td><td style="padding: 12px 16px; border-top: 1px solid #dcd8ce; vertical-align: top">Confounded without interventions</td><td style="padding: 12px 16px; border-top: 1px solid #dcd8ce; vertical-align: top; color: #8b1a2b; font-weight: 500; background: rgba(139,26,43,0.04)">Active do(x) interventions</td></tr><tr><th scope="row" style="text-align: left; padding: 12px 16px; border-top: 1px solid #dcd8ce; font-weight: 500; vertical-align: top">Multi-site</th><td style="padding: 12px 16px; border-top: 1px solid #dcd8ce; vertical-align: top">Centralize raw data</td><td style="padding: 12px 16px; border-top: 1px solid #dcd8ce; vertical-align: top">Pool raw datasets</td><td style="padding: 12px 16px; border-top: 1px solid #dcd8ce; vertical-align: top; color: #8b1a2b; font-weight: 500; background: rgba(139,26,43,0.04)">Exact merge, 0 bytes moved</td></tr></tbody>
+<section id="compare" class="cr-sec" style="background: #0c0c0e; color: #f6f4ef; padding: 88px 40px; display: flex; flex-direction: column; gap: 20px; scroll-margin-top: 64px">
+<span class="rv" style="font-family: 'DM Mono', ui-monospace, monospace; font-size: 11px; letter-spacing: 0.08em; color: #d1384b">HOW CAUSIS COMPARES</span>
+<div id="comparison" class="rv" style="overflow-x: auto; border: 1px solid rgba(246,244,239,0.16); background: #121216">
+<table style="width: 100%; min-width: 720px; border-collapse: collapse; font-family: 'DM Mono', ui-monospace, monospace; font-size: 13px; color: #f6f4ef">
+<thead><tr style="background: rgba(246,244,239,0.06); color: #f6f4ef"><th scope="col" style="text-align: left; padding: 10px 16px 12px; font-weight: 500; font-size: 11px"></th><th scope="col" style="text-align: left; padding: 10px 16px 12px; font-weight: 500; font-size: 11px">LLM Judge / RAG</th><th scope="col" style="text-align: left; padding: 10px 16px 12px; font-weight: 500; font-size: 11px">Symbolic Regression</th><th scope="col" style="text-align: left; padding: 10px 16px 12px; font-weight: 500; font-size: 11px; border-top: 2px solid #8b1a2b">Causis</th></tr></thead>
+<tbody><tr><th scope="row" style="text-align: left; padding: 12px 16px; border-top: 1px solid rgba(246,244,239,0.1); font-weight: 500; vertical-align: top">Hardware</th><td style="padding: 12px 16px; border-top: 1px solid rgba(246,244,239,0.1); vertical-align: top">GPU clusters</td><td style="padding: 12px 16px; border-top: 1px solid rgba(246,244,239,0.1); vertical-align: top">CPU / GPU batch</td><td style="padding: 12px 16px; border-top: 1px solid rgba(246,244,239,0.1); vertical-align: top; color: #e7a1ad; font-weight: 500; background: rgba(139,26,43,0.18)">Ordinary CPU, inline</td></tr><tr><th scope="row" style="text-align: left; padding: 12px 16px; border-top: 1px solid rgba(246,244,239,0.1); font-weight: 500; vertical-align: top">Output</th><td style="padding: 12px 16px; border-top: 1px solid rgba(246,244,239,0.1); vertical-align: top">Probabilistic score</td><td style="padding: 12px 16px; border-top: 1px solid rgba(246,244,239,0.1); vertical-align: top">Observational fit only</td><td style="padding: 12px 16px; border-top: 1px solid rgba(246,244,239,0.1); vertical-align: top; color: #e7a1ad; font-weight: 500; background: rgba(139,26,43,0.18)">Verdict + proof trace</td></tr><tr><th scope="row" style="text-align: left; padding: 12px 16px; border-top: 1px solid rgba(246,244,239,0.1); font-weight: 500; vertical-align: top">Forecasts</th><td style="padding: 12px 16px; border-top: 1px solid rgba(246,244,239,0.1); vertical-align: top">Uncalibrated text guesses</td><td style="padding: 12px 16px; border-top: 1px solid rgba(246,244,239,0.1); vertical-align: top">Point fits, no do(x)</td><td style="padding: 12px 16px; border-top: 1px solid rgba(246,244,239,0.1); vertical-align: top; color: #e7a1ad; font-weight: 500; background: rgba(139,26,43,0.18)">Live do(x) distributions</td></tr><tr><th scope="row" style="text-align: left; padding: 12px 16px; border-top: 1px solid rgba(246,244,239,0.1); font-weight: 500; vertical-align: top">Memory</th><td style="padding: 12px 16px; border-top: 1px solid rgba(246,244,239,0.1); vertical-align: top">Grows with history</td><td style="padding: 12px 16px; border-top: 1px solid rgba(246,244,239,0.1); vertical-align: top">Full batch in RAM</td><td style="padding: 12px 16px; border-top: 1px solid rgba(246,244,239,0.1); vertical-align: top; color: #e7a1ad; font-weight: 500; background: rgba(139,26,43,0.18)">Bounded O(1)</td></tr><tr><th scope="row" style="text-align: left; padding: 12px 16px; border-top: 1px solid rgba(246,244,239,0.1); font-weight: 500; vertical-align: top">Confounders</th><td style="padding: 12px 16px; border-top: 1px solid rgba(246,244,239,0.1); vertical-align: top">Fooled by correlation</td><td style="padding: 12px 16px; border-top: 1px solid rgba(246,244,239,0.1); vertical-align: top">Confounded without interventions</td><td style="padding: 12px 16px; border-top: 1px solid rgba(246,244,239,0.1); vertical-align: top; color: #e7a1ad; font-weight: 500; background: rgba(139,26,43,0.18)">Active do(x) interventions</td></tr><tr><th scope="row" style="text-align: left; padding: 12px 16px; border-top: 1px solid rgba(246,244,239,0.1); font-weight: 500; vertical-align: top">Multi-site</th><td style="padding: 12px 16px; border-top: 1px solid rgba(246,244,239,0.1); vertical-align: top">Centralize raw data</td><td style="padding: 12px 16px; border-top: 1px solid rgba(246,244,239,0.1); vertical-align: top">Pool raw datasets</td><td style="padding: 12px 16px; border-top: 1px solid rgba(246,244,239,0.1); vertical-align: top; color: #e7a1ad; font-weight: 500; background: rgba(139,26,43,0.18)">Exact merge, 0 bytes moved</td></tr></tbody>
 </table></div>
 </section>
 
 </main>
-<footer style="background: #111214; color: #f6f4ef">
+<footer style="background: #121216; color: #f6f4ef; border-top: 1px solid rgba(255,255,255,0.1)">
 <div style="max-width: 1280px; margin: 0 auto; border-left: 1px solid rgba(246,244,239,0.12); border-right: 1px solid rgba(246,244,239,0.12); box-sizing: border-box">
 <div class="rv" style="display: flex; flex-wrap: wrap; gap: 32px 48px; justify-content: space-between; align-items: flex-end; padding: 88px 40px 56px">
 <div style="flex: 1 1 560px; min-width: 0; display: flex; flex-direction: column; gap: 16px">
@@ -492,10 +499,10 @@ class Site {
     ctx.fillStyle = 'rgba(17,18,20,0.45)'; ctx.fillRect(0, plotH, w, barH);
     ctx.fillStyle = 'rgba(255,255,255,0.2)'; ctx.fillRect(0, plotH, w, 1);
     ctx.fillStyle = '#ffffff'; ctx.textBaseline = 'middle';
-    ctx.fillText('memory: bounded · flat in N', 12, plotH + barH / 2);
+    ctx.fillText(w < 520 ? 'memory: bounded' : 'memory: bounded · flat in N', 12, plotH + barH / 2);
     if (this.runs0 == null) this.runs0 = t || 0;
     const runs = 754 + Math.floor(Math.max(0, (t || 0) - this.runs0) / 2500);
-    ctx.textAlign = 'right'; ctx.fillText('runs_ingested: ' + runs.toLocaleString('en-US') + ' · err 0.0000', w - 12, plotH + barH / 2);
+    ctx.textAlign = 'right'; ctx.fillText((w < 520 ? 'runs: ' : 'runs_ingested: ') + runs.toLocaleString('en-US') + (w < 520 ? '' : ' · err 0.0000'), w - 12, plotH + barH / 2);
     ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';
   }
 
