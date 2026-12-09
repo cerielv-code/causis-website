@@ -308,6 +308,7 @@ assert global_state.size_bytes == state_eu.size_bytes</pre>
 <button type="button" class="cr-seg" data-value="Memory (Flat O(1) State)" aria-pressed="false">Memory (Flat O(1) State)</button>
 <button type="button" class="cr-seg" data-value="Custom VPC Pilot / Full Stack" aria-pressed="true">Custom VPC Pilot / Full Stack</button>
 </div><input type="hidden" name="deploy" value="Custom VPC Pilot / Full Stack"></div>
+<div aria-hidden="true" style="position:absolute;left:-10000px;width:1px;height:1px;overflow:hidden"><label>Website<input name="website" type="text" tabindex="-1" autocomplete="off"></label></div>
 <label class="cr-lab">Pipeline or use case (optional)<textarea class="cr-in" name="use_case" rows="3" placeholder="e.g., live supply-shock forecasting, verifying agent outputs in regulated workflows, multi-site state sync without moving raw data..."></textarea></label>
 <p class="cr-err" role="alert" hidden>Could not send. Please email <a href="mailto:hello@causisresearch.com" style="color: #f6f4ef">hello@causisresearch.com</a> directly.</p>
 <div class="cr-actions"><button type="submit" class="cr-solid cr-submit">Request a Pilot →</button><a href="mailto:hello@causisresearch.com" class="cr-alt">or email hello@causisresearch.com</a></div>
@@ -326,7 +327,7 @@ assert global_state.size_bytes == state_eu.size_bytes</pre>
 /* Causis Research site script.
    FORM_ENDPOINT: paste a Formspree (or similar) form URL, e.g. 'https://formspree.io/f/xxxxxxx'.
    Left empty, both forms open a pre-filled email to hello@causisresearch.com instead. */
-const FORM_ENDPOINT = '';
+const FORM_ENDPOINT = 'https://stbxetfzbssalewbglpg.supabase.co/functions/v1/site-lead';
 const CONTACT_EMAIL = 'hello@causisresearch.com';
 
 class Site {
@@ -748,7 +749,7 @@ const QA = [
       new FormData(form).forEach((val, k) => { data[k] = String(val); });
       if (data.reasons) data.reasons = data.reasons.split(', ').map((k) => labels[k] || k).join(', ');
       data.form = kind;
-      const subject = kind === 'talk-to-us' ? 'Talk to us: ' + (data.reasons || '') + (data.company ? ' · ' + data.company : '') : 'Early API access: ' + (data.company || data.name);
+      const subject = kind === 'talk-to-us' ? 'Talk to us: ' + (data.reasons || '') + (data.company ? ' · ' + data.company : '') : 'Pilot request: ' + (data.company || data.name);
       data._subject = subject;
       const modal = form.closest('.cr-modal'), done = modal.querySelector('.cr-done'), title = done.querySelector('.cr-dh');
       const finish = (text) => { title.textContent = text; form.hidden = true; done.hidden = false; done.querySelector('button').focus(); };
